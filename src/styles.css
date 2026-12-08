@@ -1651,3 +1651,15 @@ h1, h2, h3, p { margin: 0; }
 
 /* The framed photo is the main result; the GIF is a smaller companion. */
 .result-card.is-gif { --k: 0.62; }
+
+/* Small phones: every booth screen can scroll if its content is taller than the screen. */
+@media (max-width: 700px), (max-height: 600px) {
+  .result-screen,
+  .download-screen,
+  .frame-screen {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}

@@ -12,12 +12,13 @@ export function installInteractionGuards(): void {
   document.addEventListener('gesturechange', prevent, opts);
   document.addEventListener('gestureend', prevent, opts);
 
-  // Pinch / scroll bounce (allow one-finger scroll inside .scrollable)
+  // Pinch / page bounce: block, but let one finger scroll anything that can
+  // actually scroll (marked .scrollable, or overflow auto/scroll with content
+  // taller/wider than its box) — e.g. the capture panel on a small phone.
   document.addEventListener(
     'touchmove',
     (e) => {
-      const target = e.target as Element | null;
-      if (e.touches.length > 1 || !target?.closest?.('.scrollable')) e.preventDefault();
+      if (e.touches.length > 1 || !canScroll(e.target as Element | null)) e.preventDefault();
     },
     opts,
   );
@@ -38,4 +39,16 @@ export function installInteractionGuards(): void {
     const target = e.target as Element | null;
     if (!target?.closest?.('input, textarea')) e.preventDefault();
   });
+}
+
+/** True if `el` or an ancestor can scroll with one finger. */
+function canScroll(el: Element | null): boolean {
+  for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+    if (n.classList?.contains('scrollable')) return true;
+    const st = getComputedStyle(n);
+    const y = (st.overflowY === 'auto' || st.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 1;
+    const x = (st.overflowX === 'auto' || st.overflowX === 'scroll') && n.scrollWidth > n.clientWidth + 1;
+    if (y || x) return true;
+  }
+  return false;
 }

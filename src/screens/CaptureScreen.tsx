@@ -79,6 +79,11 @@ export function CaptureScreen({ frame, camera, tether, onShot, onComplete, onBac
   const [tetherError, setTetherError] = useState<string | null>(null);
   const [focusMark, setFocusMark] = useState<{ x: number; y: number; key: number } | null>(null);
   const track = videoTrack(camera.stream);
+  // A back camera is never shown mirrored (it would look backwards); the
+  // mirror choice only applies to front cameras and webcams.
+  const isBackCamera =
+    track?.getSettings().facingMode === 'environment' || /back|rear|environment|หลัง/i.test(track?.label ?? '');
+  const mirrorShown = mirrorPreview && !isBackCamera;
   const mode = track?.getSettings();
   // Staff hint: the camera itself only sends a small picture.
   const lowRes = !tether.shootsStills && !!mode?.height && Math.min(mode.width ?? 0, mode.height) < LOW_RES_HEIGHT;
@@ -106,7 +111,7 @@ export function CaptureScreen({ frame, camera, tether, onShot, onComplete, onBac
     let px = e.clientX - r.left;
     const py = e.clientY - r.top;
     setFocusMark({ x: px, y: py, key: Date.now() });
-    if (mirrorPreview) px = r.width - px;
+    if (mirrorShown) px = r.width - px;
     const x = (px - (r.width - dw) * 0.5) / dw;
     const y = (py - (r.height - dh) * CROP_FOCAL_Y) / dh;
     void focusAt(track, Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y)));
@@ -233,7 +238,7 @@ export function CaptureScreen({ frame, camera, tether, onShot, onComplete, onBac
         >
           <video
             ref={videoRef}
-            className={mirrorPreview ? 'preview-video is-mirrored' : 'preview-video'}
+            className={mirrorShown ? 'preview-video is-mirrored' : 'preview-video'}
             style={{ objectPosition: `50% ${CROP_FOCAL_Y * 100}%` }}
             autoPlay
             playsInline
@@ -320,16 +325,18 @@ export function CaptureScreen({ frame, camera, tether, onShot, onComplete, onBac
                 onChange={camera.selectDevice}
                 onInfo={() => setShowInfo(true)}
               />
-              <button
-                type="button"
-                className="btn btn-ghost btn-small tool-btn"
-                aria-pressed={mirrorPreview}
-                onClick={toggleMirror}
-                title="สลับซ้าย-ขวาเฉพาะภาพบนจอ รูปที่ได้ไม่เปลี่ยน"
-              >
-                <FlipIcon />
-                {mirrorPreview ? 'จอแบบกระจก' : 'จอตรงกับรูปจริง'}
-              </button>
+              {!isBackCamera && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-small tool-btn"
+                  aria-pressed={mirrorPreview}
+                  onClick={toggleMirror}
+                  title="สลับซ้าย-ขวาเฉพาะภาพบนจอ รูปที่ได้ไม่เปลี่ยน"
+                >
+                  <FlipIcon />
+                  {mirrorPreview ? 'จอแบบกระจก' : 'จอตรงกับรูปจริง'}
+                </button>
+              )}
               <button type="button" className="btn btn-ghost btn-small tool-btn" onClick={onBack}>
                 <ChevronLeftIcon />
                 เปลี่ยนกรอบ
