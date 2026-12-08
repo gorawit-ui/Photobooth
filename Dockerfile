@@ -5,11 +5,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-# Optional: Apps Script URL for Drive upload + QR (see drive/README.md)
-ARG VITE_DRIVE_UPLOAD_URL=""
-ARG VITE_DRIVE_UPLOAD_KEY="tdfb-booth"
-ENV VITE_DRIVE_UPLOAD_URL=$VITE_DRIVE_UPLOAD_URL VITE_DRIVE_UPLOAD_KEY=$VITE_DRIVE_UPLOAD_KEY
-RUN npm run build
+# Drive upload URL for the QR code: normally comes from .env.production in the
+# repo. A non-empty build arg (DRIVE_UPLOAD_URL in deploy/gcp-deploy.sh)
+# overrides it; an empty one is dropped so it cannot blank the file's value.
+ARG VITE_DRIVE_UPLOAD_URL
+RUN if [ -z "$VITE_DRIVE_UPLOAD_URL" ]; then unset VITE_DRIVE_UPLOAD_URL; fi; npm run build
 
 FROM nginx:1.27-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
