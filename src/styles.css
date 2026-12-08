@@ -7,9 +7,9 @@
 :root {
   /* --- Typography ---------------------------------------------------- */
   --font-sans: 'IBM Plex Sans Thai', 'Sukhumvit Set', 'Thonburi', 'Leelawadee UI', system-ui, sans-serif;
-  --font-display: 'IM Fell English SC', 'Cinzel', Georgia, serif; /* event title only */
-  --font-display-th: 'Charmonman', var(--font-sans); /* Thai display title only */
-  --font-numerals: 'Cinzel Decorative', Georgia, serif; /* countdown */
+  --font-display: 'Cinzel', 'Trirong', Georgia, serif; /* English display: titles, headings */
+  --font-display-th: 'Trirong', 'Cinzel', Georgia, serif; /* Thai display: titles, headings */
+  --font-numerals: 'Cinzel', Georgia, serif; /* countdown */
   /* Gold foil: bright highlight bands so the title reads as metal, not flat yellow */
   --gold-foil: linear-gradient(176deg, #fff6d8 0%, #f6dc96 22%, #c99643 40%, #fff1c2 52%, #e3b55c 66%, #a8732a 84%, #f0cf86 100%);
   --fw-regular: 400; /* descriptions */
@@ -404,7 +404,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .home-title {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(3.25rem, 7vw, 6.25rem);
   line-height: 0.98;
   letter-spacing: 0.01em;
@@ -456,8 +456,8 @@ h1, h2, h3, p { margin: 0; }
   gap: 0.35em;
   font-family: var(--font-display-th);
   font-weight: 700;
-  font-size: clamp(2.125rem, 3.6vw, 3.25rem);
-  line-height: 1.75; /* calligraphic tone marks and tails need the room */
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
+  line-height: 1.55; /* room for Thai tone marks */
   background: var(--gold-foil);
   -webkit-background-clip: text;
   background-clip: text;
@@ -721,50 +721,42 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   padding: 6px;
 }
-.frame-screen.has-tabs .frame-grid {
+.frame-screen.has-sections .frame-grid {
+  /* section headings take ~70px above the cards */
   --card-w: min(
-    280px,
-    calc((100 * var(--vh) - 400px) * 0.6667),
-    calc((100vw - 80px - (var(--n, 3) - 1) * var(--gap)) / var(--n, 3))
+    260px,
+    calc((100 * var(--vh) - 420px) * 0.6667),
+    calc((100vw - 120px - (var(--n, 4) - 1) * var(--gap)) / var(--n, 4))
   );
 }
-.frame-tabs {
-  display: flex;
-  gap: 8px;
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(6, 10, 31, 0.55);
-  border: 1px solid rgba(212, 166, 74, 0.35);
+.frame-section { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.frame-section-head { text-align: center; }
+.frame-section-head h3 {
+  margin: 0;
+  font-family: var(--font-display-th);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 2.6vmin, 1.5rem);
+  color: var(--gold-300);
 }
-.frame-tab {
-  appearance: none;
-  border: 0;
-  min-height: 48px;
-  padding: 0 clamp(16px, 3vmin, 26px);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: clamp(1rem, 2.3vmin, 1.15rem);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: background 0.2s, color 0.2s;
-}
-.frame-tab.is-active {
+.frame-section-head p { margin: 2px 0 0; font-size: clamp(0.85rem, 1.9vmin, 0.95rem); color: var(--text-dim); }
+.frame-section-cards { display: flex; gap: var(--gap); justify-content: center; }
+.frame-screen.has-sections .frame-grid-inner { gap: calc(var(--gap) * 2); }
+.frame-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   background: var(--gold-gradient);
   color: var(--navy-900);
-  font-weight: 500;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
-.frame-tab-count {
-  font-size: 0.8em;
-  min-width: 1.6em;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: rgba(246, 215, 126, 0.18);
-}
-.frame-tab.is-active .frame-tab-count { background: rgba(6, 11, 38, 0.15); }
+.frame-card:focus-visible { outline: none; }
+.frame-card:focus-visible .frame-thumb { outline: 3px solid #fff3cf; outline-offset: 4px; }
 /* margin: auto centres the cards but, unlike align-content: center,
    keeps overflowing rows reachable by scrolling */
 .frame-grid-inner {
@@ -775,7 +767,6 @@ h1, h2, h3, p { margin: 0; }
   gap: var(--gap);
 }
 @media (orientation: portrait) {
-  .frame-screen.has-tabs .frame-grid,
   .frame-grid {
     --card-w: min(
       300px,
@@ -794,13 +785,14 @@ h1, h2, h3, p { margin: 0; }
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  width: max(var(--card-w), 130px);
+  width: max(calc(var(--card-w) * var(--card-k, 1)), calc(130px * var(--card-k, 1)));
   transition: transform 0.2s ease;
 }
 .frame-card:active { transform: scale(0.97); }
 .frame-thumb {
+  position: relative;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: var(--thumb-ar, 0.6667);
   border-radius: 16px;
   overflow: hidden;
   border: 3px solid rgba(246, 215, 126, 0.25);
@@ -822,7 +814,7 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 0 0 4px rgba(246, 215, 126, 0.25), 0 0 36px rgba(246, 215, 126, 0.45);
   transform: translateY(-4px);
 }
-.frame-name { font-size: clamp(0.95rem, 2.2vmin, 1.2rem); color: var(--text-dim); }
+.frame-name { font-size: clamp(0.95rem, 2.2vmin, 1.2rem); color: var(--text-dim); text-align: center; line-height: 1.4; }
 .frame-card.is-selected .frame-name { color: var(--gold-300); font-weight: 500; }
 
 /* ---------- Capture ---------- */
@@ -1215,11 +1207,14 @@ h1, h2, h3, p { margin: 0; }
   justify-content: center;
   gap: clamp(16px, 3vmin, 40px);
   /* photo height that fits next to the side panel (landscape) */
-  --media-h: min(calc(100 * var(--vh) - 150px), calc((100vw - 420px) / 1.5));
+  --media-h: calc(100 * var(--vh) - 150px); /* height budget; widths shrink with flex */
 }
 .result-media {
   position: relative;
   min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1227,6 +1222,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .result-card {
   margin: 0;
+  /* grow in proportion to the picture's aspect so both share the width at equal height */
+  flex: calc(var(--ar, 0.6667) * var(--k, 1)) 1 0;
+  min-width: 0;
+  max-width: calc(var(--media-h) * var(--ar, 0.6667) * var(--k, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1234,10 +1233,12 @@ h1, h2, h3, p { margin: 0; }
 }
 .result-card img {
   display: block;
-  height: var(--media-h);
-  width: auto;
-  /* natural ratio once loaded (composite 2:3, GIF ~5:6); 2:3 placeholder before */
-  aspect-ratio: auto 2 / 3;
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--media-h) * var(--k, 1));
+  object-fit: contain;
+  /* natural ratio once loaded; card's ratio as placeholder before */
+  aspect-ratio: var(--ar, 0.6667);
   border-radius: 14px;
   box-shadow: 0 0 0 2px rgba(246, 215, 126, 0.5), 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 60px rgba(120, 140, 255, 0.25);
   transition: opacity 0.2s;
@@ -1342,7 +1343,7 @@ h1, h2, h3, p { margin: 0; }
 @media (orientation: portrait) {
   .result-body {
     flex-direction: column;
-    --media-h: min(calc(100 * var(--vh) - 520px), calc((100vw - 80px) / 1.5));
+    --media-h: calc(100 * var(--vh) - 520px);
   }
   .result-side { width: min(620px, 100%); }
 }
@@ -1363,7 +1364,7 @@ h1, h2, h3, p { margin: 0; }
   display: block;
   height: min(calc(100 * var(--vh) - 200px), 60vw);
   width: auto;
-  aspect-ratio: 2 / 3;
+  max-width: 100%;
   border-radius: 14px;
   box-shadow: 0 0 0 2px rgba(246, 215, 126, 0.5), 0 20px 50px rgba(0, 0, 0, 0.55);
 }
@@ -1557,3 +1558,93 @@ h1, h2, h3, p { margin: 0; }
   color: inherit;
   font: inherit;
 }
+
+/* Type system A: Thai/English display headings use Trirong / Cinzel; UI stays IBM Plex Sans Thai. */
+.screen-header h2,
+.screen-title,
+.panel h2,
+.panel-big,
+.permission-help h2 {
+  font-family: var(--font-display-th);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+
+@media (orientation: portrait) {
+  /* sections stacked, two cards per row each */
+  .frame-screen.has-sections .frame-grid {
+    --card-w: min(
+      260px,
+      calc((100 * var(--vh) - 560px) / 2 * 0.6667),
+      calc((100vw - 48px - var(--gap)) / 2)
+    );
+  }
+  .frame-screen.has-sections .frame-grid-inner { flex-direction: column; flex-wrap: nowrap; }
+}
+.layout-map-slot.is-copy { opacity: 0.6; }
+
+/* ---------- QR code (download screen) ---------- */
+.qr-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(6, 10, 31, 0.6);
+  border: 1px solid rgba(212, 166, 74, 0.45);
+}
+.qr-code { flex: none; border-radius: 10px; display: block; }
+.qr-placeholder {
+  flex: none;
+  width: 196px;
+  height: 196px;
+  border-radius: 10px;
+  background: linear-gradient(110deg, var(--navy-800) 30%, var(--navy-700) 50%, var(--navy-800) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.qr-text { display: flex; flex-direction: column; gap: 6px; text-align: left; align-items: flex-start; }
+.qr-text strong { font-family: var(--font-display-th); font-weight: 600; font-size: clamp(1.1rem, 2.6vmin, 1.4rem); color: var(--gold-300); }
+.qr-text span { color: var(--text-dim); font-size: 0.95rem; line-height: 1.5; }
+@media (max-width: 520px) {
+  .qr-card { flex-direction: column; text-align: center; }
+  .qr-text { align-items: center; text-align: center; }
+}
+
+/* ---------- Guest photo page (?p=…) ---------- */
+.photo-page {
+  min-height: 100dvh;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: radial-gradient(120% 80% at 50% 0%, #1a2466 0%, #0b1238 55%, #060a1f 100%);
+  color: var(--text, #f2e6c9);
+  font-family: var(--font-sans);
+  text-align: center;
+  overflow-y: auto;
+  user-select: text;
+}
+.photo-page-head h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-display-th);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  color: var(--gold-300, #f6d77e);
+  line-height: 1.4;
+}
+.photo-page-eyebrow { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.08em; font-size: 0.8rem; color: #edd59c; }
+.photo-page-img {
+  width: min(100%, 520px);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px rgba(246, 215, 126, 0.5), 0 18px 40px rgba(0, 0, 0, 0.5);
+  -webkit-touch-callout: default;
+}
+.photo-page-actions { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); }
+.photo-page-actions .btn { justify-content: center; text-decoration: none; }
+.photo-page-note { margin: 0; color: var(--text-dim, #c9bfa6); font-size: 0.9rem; line-height: 1.5; max-width: 420px; }
+
+/* The framed photo is the main result; the GIF is a smaller companion. */
+.result-card.is-gif { --k: 0.62; }

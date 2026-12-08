@@ -20,6 +20,19 @@ export function LayoutMap({ frame, current, taken, className }: Props) {
       aria-label={current >= 0 ? `ช่องที่ ${current + 1} จาก ${frame.slots.length}` : 'ตำแหน่งรูปในกรอบ'}
     >
       <rect className="layout-map-sheet" x="0" y="0" width={width} height={height} rx={width * 0.04} />
+      {(frame.copies ?? []).map((c, k) => {
+        const i = c.photoIndex;
+        const cls = i === current ? 'is-current' : i < taken ? 'is-taken' : '';
+        const s = c.slot;
+        return (
+          <g key={`c${k}`} className={`layout-map-slot is-copy ${cls}`}>
+            <rect x={s.x} y={s.y} width={s.width} height={s.height} rx={width * 0.012} />
+            <text x={s.x + s.width / 2} y={s.y + s.height / 2} dominantBaseline="central" textAnchor="middle" fontSize={width * 0.11}>
+              {i + 1}
+            </text>
+          </g>
+        );
+      })}
       {frame.slots.map((s, i) => {
         const cls = i === current ? 'is-current' : i < taken ? 'is-taken' : '';
         return (

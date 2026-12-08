@@ -30,7 +30,7 @@ export const OUTPUT_HEIGHT = 1800;
  * upscaled; drop in 2048×3072 frame files (same names, same JSON) for crisp
  * frame text too.
  */
-export const EXPORT_LONG_SIDE = 3072;
+export const EXPORT_LONG_SIDE = 1536;
 
 /** JPG export quality (0–1). */
 export const JPG_QUALITY = 0.93;

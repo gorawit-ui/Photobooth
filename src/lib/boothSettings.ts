@@ -20,13 +20,19 @@ export interface BoothSettings {
   tetherEnabled: boolean;
   /** Where the bridge listens. */
   tetherUrl: string;
+  /** Google Apps Script web-app URL that saves photos to Drive (see drive/README.md). Empty → no QR. */
+  driveUrl: string;
 }
+
+/** Build-time default for the Drive uploader (Vercel/hosting env var), overridable per booth. */
+const DRIVE_URL_DEFAULT = (import.meta.env.VITE_DRIVE_UPLOAD_URL as string | undefined) ?? '';
 
 const DEFAULTS: BoothSettings = {
   mirrorPreview: false,
   motionPaused: false,
   tetherEnabled: false,
   tetherUrl: 'http://127.0.0.1:5123',
+  driveUrl: DRIVE_URL_DEFAULT,
 };
 
 export function loadSettings(): BoothSettings {
@@ -40,6 +46,7 @@ export function loadSettings(): BoothSettings {
       motionPaused: typeof v.motionPaused === 'boolean' ? v.motionPaused : DEFAULTS.motionPaused,
       tetherEnabled: typeof v.tetherEnabled === 'boolean' ? v.tetherEnabled : DEFAULTS.tetherEnabled,
       tetherUrl: typeof v.tetherUrl === 'string' && /^https?:\/\//.test(v.tetherUrl) ? v.tetherUrl : DEFAULTS.tetherUrl,
+      driveUrl: typeof v.driveUrl === 'string' && /^https:\/\/script\.google\.com\//.test(v.driveUrl) ? v.driveUrl : DEFAULTS.driveUrl,
     };
   } catch {
     return { ...DEFAULTS };

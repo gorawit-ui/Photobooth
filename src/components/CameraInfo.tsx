@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TetherState } from '../hooks/useTether';
 import { createPortal } from 'react-dom';
+import { loadSettings, saveSettings } from '../lib/boothSettings';
 import { describeCamera } from '../lib/cameraControls';
 import { cameraNames } from './CameraPicker';
 import { CloseIcon } from './icons';
@@ -51,6 +52,7 @@ export function CameraInfo({ stream, devices, tether, onClose }: Props) {
           ))}
         </ul>
         {tether && <TetherSettings tether={tether} />}
+        <DriveSettings />
         <p className="hint">ถ่ายภาพหน้าจอนี้ส่งให้ทีมได้ เพื่อดูว่ากล้องให้ภาพความละเอียดเท่าไหร่</p>
       </div>
     </div>,
@@ -117,6 +119,61 @@ function TetherSettings({ tether }: { tether: TetherState }) {
           {tether.hasLiveview && <p className="hint">เลือก “{'Sony · ภาพสดจากโปรแกรมตัวกลาง'}” ในรายการกล้อง ถ้าไม่มี HDMI capture card</p>}
         </>
       )}
+    </section>
+  );
+}
+
+/** Staff setting: the Apps Script web-app URL that saves photos to Drive and enables the QR code. */
+function DriveSettings() {
+  const [url, setUrl] = useState(() => loadSettings().driveUrl);
+  const [saved, setSaved] = useState(false);
+  const [check, setCheck] = useState<string>('');
+  const valid = url === '' || /^https:\/\/script\.google\.com\//.test(url.trim());
+  const test = async () => {
+    setCheck('กำลังทดสอบ…');
+    try {
+      const r = await fetch(url.trim(), { cache: 'no-store' });
+      const j = (await r.json()) as { ok?: boolean; folder?: string };
+      setCheck(j.ok ? `เชื่อมต่อได้ · โฟลเดอร์ "${j.folder ?? '-'}"` : 'เชื่อมต่อได้ แต่สคริปต์ตอบว่าไม่พร้อม');
+    } catch {
+      setCheck('เชื่อมต่อไม่ได้ ตรวจ URL และการ Deploy (Who has access: Anyone)');
+    }
+  };
+  return (
+    <section className="tether-settings">
+      <h3>บันทึกรูปลง Google Drive (QR code)</h3>
+      <p className="hint">ใส่ Web app URL ของ Apps Script (ดู drive/README.md) เว้นว่างเพื่อปิด QR</p>
+      <form
+        className="tether-url"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!valid) return;
+          saveSettings({ driveUrl: url.trim() });
+          setSaved(true);
+        }}
+      >
+        <label>
+          <span>Web app URL</span>
+          <input
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setSaved(false);
+            }}
+            placeholder="https://script.google.com/macros/s/…/exec"
+            spellCheck={false}
+            inputMode="url"
+            aria-invalid={!valid}
+          />
+        </label>
+        <button type="submit" className="btn btn-ghost btn-small" disabled={!valid}>
+          {saved ? 'บันทึกแล้ว' : 'บันทึก'}
+        </button>
+        <button type="button" className="btn btn-ghost btn-small" onClick={test} disabled={!url.trim() || !valid}>
+          ทดสอบ
+        </button>
+      </form>
+      {check && <p className="hint">{check}</p>}
     </section>
   );
 }

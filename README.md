@@ -10,6 +10,7 @@
 
 
 ## เอกสารเพิ่มเติม
+- [`drive/README.md`](drive/README.md): QR code + บันทึกรูปลง Google Drive (Apps Script)
 - [`docs/roadmap.md`](docs/roadmap.md): สิ่งที่ทำเสร็จแล้ว และแผนถัดไป
 - [`docs/design/`](docs/design/README.md): ธีม "The Order of Unity" ระบบดีไซน์ ม็อกจาก Claude Design และ prompt สำหรับ ChatGPT
 - [`docs/competitor-analysis.md`](docs/competitor-analysis.md): เทียบกับ My Name is PhotoBooth
@@ -74,28 +75,17 @@ iPad (Safari) อนุญาตให้ใช้กล้องเฉพาะ
 
 ## 3. วิธีเพิ่มกรอบใหม่
 
-### 3.1 กรอบธีม "The Order of Unity" (1024×1536) — `public/frames/templates.json`
+### 3.1 กรอบ TDFB (2 แบบ) — `public/frames/templates.json`
+แสดงในเว็บ 4 ตัวเลือก จากไฟล์ใน `public/frames/tdfb/` (ต้นฉบับ PNG + `manifest.json` ที่ใช้เป็นแหล่งพิกัด)
 
-หน้าเลือกกรอบมี 2 แท็บ อ่านจาก `templates.json` ตอนเปิดแอป
+| รูปแบบ | ID | ไฟล์ส่งออก |
+|---|---|---|
+| คลาสสิก 2×2 | `classic_observatory_plum_silver`, `classic_owl_ivory_sage` | 1024×1536 (4×6 นิ้ว) |
+| แถบยาว 1×4 | `twin_train_burgundy`, `twin_observatory_plum_silver` | 512×1536 (2×6 นิ้ว) ใช้ครึ่งซ้ายของ artwork (`viewport`) |
 
-| แท็บ | กรอบ |
-| --- | --- |
-| **กรอบคลาสสิก 2×2** (6 แบบ) | ห้องโถงเทียนลอย · รถไฟสายราตรี · จดหมายนกฮูก · ห้องโถงไข่มุก · รถไฟสีมินต์ · จดหมายสีชมพู |
-| **เลย์เอาต์พิเศษ** (5 แบบ) | สมุดเวทมนตร์ (รูปใหญ่ 1 + เล็ก 3) · ตั๋วรถไฟวิเศษ (แถบยาว 4 แถว) · หอดูดาวไข่มุก (สูง 1 + จัตุรัส 3) · แผนที่ไปรษณีย์ลับ (ซิกแซก) · สมุดบันทึกต้องมนตร์ (คละขนาด) |
-
-ฟิลด์ใน `templates.json`:
-- `canvas`: ขนาดเทมเพลต (1024×1536) ใช้เป็นหน่วยของตำแหน่งช่องรูป ไฟล์ JPG ที่ได้จะขยายเป็น **2048×3072** (`EXPORT_LONG_SIDE`) เพื่อให้รูปคนคมเท่าที่กล้องให้ได้ ถ้าต้องการให้ลายกรอบคมด้วย ให้วางไฟล์กรอบขนาด 2048×3072 แทนไฟล์เดิม ใช้ชื่อเดิม โดยไม่ต้องแก้ JSON
-- `photoSlots`: ช่องรูปค่ากลาง (2×2) เรียงตามลำดับช็อต 1–4
-- `groups`: ชื่อแท็บในหน้าเลือกกรอบ
-- `templates`: รายการกรอบ `{ id, file, name, group, photoSlots? }` ถ้ามี `photoSlots` ในรายการไหน จะใช้แทนค่ากลาง (เลย์เอาต์พิเศษใช้แบบนี้)
-
-**ช่องรูปคนละขนาดกัน:** แต่ละช็อตถูกครอปตามรูปทรงของช่องที่จะลง (cover, มุมฉาก) และ**จอพรีวิวตอนถ่ายจะเปลี่ยนรูปทรงตามช่องของช็อตนั้น** พร้อมผังเล็ก ๆ บอกว่ากำลังถ่ายช่องไหน ถ้าต้องตัดบนล่างออก จะเก็บส่วนบนไว้มากกว่าเล็กน้อย (`CROP_FOCAL_Y = 0.4` ใน `src/config/app.ts`) เพื่อไม่ให้หัวขาดในช่องแบบแถบยาว
-
-**เพิ่มกรอบใหม่:** วางไฟล์ใน `public/frames/` แล้วเพิ่มรายการใน `templates` ช่องรูปในภาพต้องเป็นสีขาวล้วน และพิกัดต้องตรงกับ `photoSlots` (ตรวจแล้วว่ากรอบทั้ง 11 แบบตรงทุกพิกเซล) ไฟล์ต้นฉบับ PNG จาก ChatGPT อยู่ใน Google Drive ส่วนในแอปแปลงเป็น JPG คุณภาพ 95 เพื่อให้โหลดเร็ว (รวม 5.7 MB จากเดิม 16 MB)
-
-เทมเพลตชุดเก่า (`castle-classic`, `enchanted-garden`, `moonlit-castle`) ยังอยู่ในโฟลเดอร์แต่ไม่ได้แสดง ถ้าจะใช้อีกให้เพิ่มกลับใน `templates`
-
-**พิมพ์ 4×6 นิ้ว:** หน้าดาวน์โหลดมีปุ่ม "พิมพ์รูป 4×6 นิ้ว" (ไม่พิมพ์เองอัตโนมัติ) ในหน้าต่างพิมพ์ให้เลือกกระดาษ **4×6 in / 10×15 cm แนวตั้ง** ปิด "Headers and footers" และตั้งมาตราส่วนเป็น 100% / "Actual size" ถ้าเครื่องพิมพ์รองรับแบบไร้ขอบให้เลือก **Borderless**
+- **พิกัด** มาจาก `windows` ของแต่ละกรอบ (x/y/width/height, `photoIndex`) ใน pixel ของ artwork
+- **ชื่องาน** เป็น text layer ใน `textSafeAreas` ใช้ฟอนต์ Cinzel + Trirong บรรทัดข้อความแก้ได้ที่ `eventTitle.lines`
+- **กรอบที่ไม่ได้ใช้** เก็บไว้ใน `archive` ไม่แสดงในเว็บ ถ้าจะใช้อีกครั้ง ย้ายกลับเข้า `templates`
 
 ### 3.2 กรอบสำรอง (1200×1800) — `src/config/frames.ts`
 
@@ -156,16 +146,25 @@ iPad (Safari) อนุญาตให้ใช้กล้องเฉพาะ
 - โมเดล AI 16 MB และ WASM ~12 MB โหลดครั้งแรกครั้งเดียว ครั้งต่อไปเบราว์เซอร์ cache ไว้ (เปิดเว็บก่อนเริ่มงานสัก 1 รอบ)
 - ฟอนต์ไทยโหลดจาก Google Fonts ต้องมีอินเทอร์เน็ตตอนเปิดเว็บครั้งแรก
 
-### Google Cloud ของบริษัท (ภายหลัง)
-เพราะเป็นไฟล์ static ย้ายได้ง่าย เลือกได้ 3 แบบ (แนะนำแบบแรก):
+### Google Cloud (Cloud Run): คำสั่งเดียวจาก Cloud Shell
+เตรียมไว้แล้ว: `Dockerfile`, `deploy/nginx.conf`, `deploy/cloudbuild.yaml` และ `deploy/gcp-deploy.sh`
+1. เปิด Google Cloud Console → เลือก project → กดปุ่ม **Cloud Shell** (มุมขวาบน)
+2. วางคำสั่งนี้ (แก้ `<ORG>` และใส่ URL ของ Apps Script ถ้ามี):
+   ```bash
+   git clone -b claude/magical-photo-booth-eefh90 https://github.com/<ORG>/Photobooth.git && cd Photobooth && \
+   DRIVE_UPLOAD_URL="https://script.google.com/macros/s/…/exec" bash deploy/gcp-deploy.sh
+   ```
+   repo เป็น private: ตอน `git clone` ให้ใส่ชื่อ GitHub และ Personal Access Token แทนรหัสผ่าน
+3. สคริปต์ทำให้ครบในครั้งเดียว:
+   - เปิด API (Cloud Run, Cloud Build, Artifact Registry)
+   - build เว็บ แล้ว deploy ที่ `asia-southeast1`
+   - พิมพ์ลิงก์ HTTPS ของเว็บออกมา
+4. อัปเดตเว็บครั้งต่อไป: `cd Photobooth && git pull && bash deploy/gcp-deploy.sh`
 
-| ทางเลือก | เหมาะกับ | หมายเหตุ |
-| --- | --- | --- |
-| **Firebase Hosting** (อยู่ใน Google Cloud project เดียวกัน) | ง่ายสุด, HTTPS + CDN ฟรี, ผูกโดเมนบริษัทได้ | ถ้าเฟส QR ใช้ Firebase Storage จะอยู่ project เดียวกันพอดี |
-| **Cloud Run** (container nginx เสิร์ฟ `dist/`) | บริษัทที่ใช้ Cloud Run อยู่แล้ว / ต้องการคุม IAM, ingress | ต้องมี Dockerfile (เตรียมให้ได้) |
-| **Cloud Storage + HTTPS Load Balancer + Cloud CDN** | เว็บ static ปริมาณสูง | ตั้งค่าเยอะกว่า และต้องมีโดเมน + ใบรับรองผ่าน Load Balancer |
-
-ทุกแบบต้อง**เสิร์ฟที่ root ของโดเมน** (เช่น `https://booth.company.com/`) เพราะแอปอ้างไฟล์แบบ `/frames/...`, `/models/...` และต้องเป็น **HTTPS** (กล้องใช้ไม่ได้บน HTTP) ให้ตั้ง cache และ header ตาม `vercel.json` ด้วย
+**ข้อควรรู้**
+- ถ้าองค์กรตั้ง policy ห้ามเปิด public (Domain restricted sharing) ลิงก์จะขึ้น 403 ต้องให้ admin อนุญาต `allUsers` ให้ service `tdfb-photobooth`
+- เว็บต้องเป็น HTTPS และเสิร์ฟที่ root ของโดเมน Cloud Run ให้ทั้งสองอย่างอยู่แล้ว ผูกโดเมนบริษัทเพิ่มได้ภายหลัง
+- **ยังไม่ได้ทดสอบ build image จริง** (เครื่องพัฒนาไม่มี Docker daemon) รอบแรกให้ดู log ใน Cloud Shell
 
 ## 4. ตั้งค่า Guided Access บน iPad (ล็อกให้อยู่ในแอปเดียว)
 
@@ -240,9 +239,9 @@ Guided Access ป้องกันไม่ให้แขกกดออกจ
   - ปุ่ม **Motion** มุมขวาบนใช้หยุดหรือเล่น และเว็บจำค่าไว้ในเครื่อง
 - **ฟอนต์ (เก็บไว้ในโปรเจกต์เอง ไม่ต้องโหลดจาก Google Fonts จึงใช้ได้แม้เน็ตหลุด):**
   - **IBM Plex Sans Thai** 400 / 500 / 600 สำหรับข้อความทั้งหมด ปุ่ม และตัวควบคุม
-  - **IM Fell English SC** สำหรับชื่องาน "The Order of Unity" (ตัวพิมพ์โบราณแบบหนังสือนิทาน) ลงสีทองฟอยล์ มีแสงวิ่งผ่าน
-  - **Charmonman** สำหรับชื่อไทย "ภาคีแห่งความสามัคคี" (ตัวเขียนพู่กันอ่อนช้อย) ลงสีทองพร้อมดาวกะพริบ
-  - **Cinzel Decorative** สำหรับตัวเลขนับถอยหลัง
+  - **Cinzel** (ตัวสลักคลาสสิก) สำหรับชื่องานภาษาอังกฤษ ตัวเลขนับถอยหลัง และชื่องานบนกรอบ
+  - **Trirong** (serif ไทยมีหัว) สำหรับชื่อไทยและหัวข้อ
+  - **IBM Plex Sans Thai** สำหรับตัวเนื้อหาและปุ่มทั้งหมด
   - เปลี่ยนฟอนต์ได้ที่ `--font-display` / `--font-display-th` ต้น `src/styles.css`
   - ไฟล์อยู่ที่ `src/assets/fonts/` สัญญาอนุญาต OFL อยู่ที่ `public/fonts-licenses/`
 - **Design tokens:** สี ขนาดตัวอักษร น้ำหนัก มุมโค้ง ระยะห่าง และความเร็ว transition อยู่ที่ต้น `src/styles.css` (`--font-*`, `--fw-*`, `--fs-*`, `--radius-*`, `--space-*`, `--ticket-*`)

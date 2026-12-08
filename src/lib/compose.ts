@@ -11,14 +11,15 @@ export interface FrameAssets {
   overlay: HTMLImageElement | null;
 }
 
-/** Wait (max 1.5s) for web fonts so text in the fallback frame renders correctly. */
-function fontsReady(): Promise<void> {
+/** Fonts drawn on the canvas (frame titles, fallback frame). Canvas text does not trigger font loading by itself. */
+const CANVAS_FONTS = ['700 40px "Cinzel"', '600 40px "Cinzel"', '600 40px "Trirong"', '500 40px "IBM Plex Sans Thai"'];
+
+/** Load the canvas fonts and wait for document.fonts.ready (max 3 s) so titles never render in a fallback font. */
+export function fontsReady(): Promise<void> {
   const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
   if (!fonts) return Promise.resolve();
-  return Promise.race([
-    fonts.ready.then(() => undefined),
-    new Promise<void>((r) => window.setTimeout(r, 1500)),
-  ]);
+  const load = Promise.all(CANVAS_FONTS.map((f) => fonts.load(f, 'TDFB ภาคี').catch(() => []))).then(() => fonts.ready);
+  return Promise.race([load.then(() => undefined), new Promise<void>((r) => window.setTimeout(r, 3000))]);
 }
 
 const assetCache = new Map<string, Promise<FrameAssets>>();
@@ -191,7 +192,7 @@ export function drawFallbackBackground(ctx: CanvasRenderingContext2D, slots: Slo
   ctx.fillStyle = gold;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 84px "Cinzel Decorative", Georgia, serif';
+  ctx.font = '700 84px "Cinzel", Georgia, serif';
   ctx.fillText('Magical Night', W / 2, 1530);
   ctx.font = '500 40px "IBM Plex Sans Thai", system-ui, sans-serif';
   ctx.fillStyle = 'rgba(255, 236, 180, 0.85)';
@@ -201,7 +202,9 @@ export function drawFallbackBackground(ctx: CanvasRenderingContext2D, slots: Slo
 function drawBackground(ctx: CanvasRenderingContext2D, frame: FrameConfig, assets: FrameAssets) {
   const { width, height } = frameSize(frame);
   if (assets.background) {
-    ctx.drawImage(assets.background, 0, 0, width, height);
+    const src = frame.backgroundSource;
+    if (src) ctx.drawImage(assets.background, src.x, src.y, src.width, src.height, 0, 0, width, height);
+    else ctx.drawImage(assets.background, 0, 0, width, height);
     return;
   }
   // The fallback is drawn in 1200x1800 space; scale it to this frame's size.
@@ -248,13 +251,74 @@ export function composeFrame(
   const canvas = createCanvas(options.width ?? size.width, options.height ?? size.height);
   const ctx = prepare(canvas, frame);
   drawBackground(ctx, frame, assets);
-  frame.slots.forEach((slot, i) => {
-    const shot = shots[i];
+  const windows = [
+    ...frame.slots.map((slot, i) => ({ slot, photoIndex: i })),
+    ...(frame.copies ?? []),
+  ];
+  windows.forEach(({ slot, photoIndex }) => {
+    const shot = shots[photoIndex];
     if (shot) drawCover(ctx, shot, slot, options.mirror, radius);
-    else if (options.placeholders !== false) drawPlaceholder(ctx, slot, i, radius);
+    else if (options.placeholders !== false) drawPlaceholder(ctx, slot, photoIndex, radius);
   });
   drawOverlay(ctx, frame, assets);
+  if (frame.title) drawFrameTitle(ctx, frame.title);
   return canvas;
+}
+
+/** Shrink `font` (size in px) until `text` fits `maxWidth`. */
+function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: string, family: string, size: number, maxWidth: number) {
+  let px = size;
+  ctx.font = `${weight} ${px}px ${family}`;
+  while (px > 6 && ctx.measureText(text).width > maxWidth) {
+    px -= 0.5;
+    ctx.font = `${weight} ${px}px ${family}`;
+  }
+  return px;
+}
+
+/**
+ * Event title as a text layer in each title box (frames have blank plaques):
+ * English title (Cinzel), English subtitle (Cinzel), Thai title (Trirong).
+ * Sized from the box height, shrunk to fit its width, centred.
+ */
+export function drawFrameTitle(ctx: CanvasRenderingContext2D, title: NonNullable<FrameConfig['title']>) {
+  const [en, sub, th] = title.lines;
+  for (const a of title.areas) {
+    const cx = a.x + a.width / 2;
+    const maxW = a.width * 0.96;
+    // Relative line sizes and their share of the box height.
+    const rows = [
+      en && { text: en, weight: '700', family: '"Cinzel", Georgia, serif', rel: 0.3, track: 0.06 },
+      sub && { text: sub, weight: '600', family: '"Cinzel", Georgia, serif', rel: 0.17, track: 0.04 },
+      th && { text: th, weight: '600', family: '"Trirong", "Cinzel", serif', rel: 0.22, track: 0 },
+    ].filter(Boolean) as { text: string; weight: string; family: string; rel: number; track: number }[];
+    const gap = a.height * 0.07;
+    // Thai needs extra line room for vowels/tone marks above and below.
+    const heights = rows.map((r) => a.height * r.rel * (r.family.includes('Trirong') ? 1.45 : 1.15));
+    const total = heights.reduce((s, h) => s + h, 0) + gap * (rows.length - 1);
+    const scale = Math.min(1, a.height / total);
+    let y = a.y + (a.height - total * scale) / 2;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (title.shadow) {
+      ctx.shadowColor = title.shadow;
+      ctx.shadowBlur = Math.max(2, a.height * 0.05);
+      ctx.shadowOffsetY = Math.max(1, a.height * 0.008);
+    }
+    rows.forEach((r, i) => {
+      const h = heights[i] * scale;
+      const px = fitFont(ctx, r.text, r.weight, r.family, a.height * r.rel * scale, maxW);
+      // letterSpacing where supported (Chrome/Edge/Safari 17+)
+      (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${(px * r.track).toFixed(1)}px`;
+      if (r.track) fitFont(ctx, r.text, r.weight, r.family, px, maxW - px * r.track * r.text.length);
+      ctx.fillStyle = i === 2 && title.accent ? title.accent : title.color;
+      ctx.fillText(r.text, cx, y + h / 2);
+      y += h + gap * scale;
+    });
+    (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
+    ctx.restore();
+  }
 }
 
 /**

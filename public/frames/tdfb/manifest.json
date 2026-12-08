@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "colorSpace": "sRGB",
+    "alpha": false,
+    "printInches": [
+      4,
+      6
+    ],
+    "pixelsPerInch": 256
+  },
+  "coordinates": "pixel x/y/width/height; right and bottom exclusive; photoIndex zero-based",
+  "renderOrder": [
+    "opaque frame PNG",
+    "photos clipped to window rectangles using cover crop",
+    "optional editable event title within textSafeAreas"
+  ],
+  "selection": {
+    "classic": 2,
+    "twin": 2,
+    "total": 4,
+    "selectedIds": []
+  },
+  "designs": [
+    {
+      "id": "classic_train_burgundy",
+      "name": "Burgundy Steam Express",
+      "format": "classic",
+      "asset": "assets/classic/classic_train_burgundy.png",
+      "sha256": "46714d4915ab49aea317e94e33060f28612589832b8c09c753d0e2fe7f62bc1c",
+      "palette": {
+        "background": "#5C2030",
+        "metal": "#D4B36A",
+        "accent": "lavender / cream"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 84,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 0
+        },
+        {
+          "x": 568,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 1
+        },
+        {
+          "x": 84,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 2
+        },
+        {
+          "x": 568,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 3
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 350,
+          "y": 1220,
+          "width": 490,
+          "height": 160
+        }
+      ],
+      "titleText": null,
+      "cutX": null,
+      "centerLane": null
+    },
+    {
+      "id": "classic_owl_ivory_sage",
+      "name": "Ivory & Sage Owl Post",
+      "format": "classic",
+      "asset": "assets/classic/classic_owl_ivory_sage.png",
+      "sha256": "4c40a246de098a7fd8d27379a4282b10518b48eb3d40a7898b50ea69647f91a9",
+      "palette": {
+        "background": "#F6F0E5",
+        "sage": "#A8B69E",
+        "olive": "#53654F",
+        "copper": "#BA8454",
+        "wax": "#9B3740"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 84,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 0
+        },
+        {
+          "x": 568,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 1
+        },
+        {
+          "x": 84,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 2
+        },
+        {
+          "x": 568,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 3
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 260,
+          "y": 1210,
+          "width": 500,
+          "height": 160
+        }
+      ],
+      "titleText": null,
+      "cutX": null,
+      "centerLane": null
+    },
+    {
+      "id": "classic_observatory_plum_silver",
+      "name": "Plum & Silver Observatory",
+      "format": "classic",
+      "asset": "assets/classic/classic_observatory_plum_silver.png",
+      "sha256": "5d2ada1b1c1f5ef942032eb531de8a15b2764f65a108f643e10697af6a2608ca",
+      "palette": {
+        "background": "#2B1E46",
+        "silver": "#D4D9E4",
+        "ice": "#A7C9E8"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 84,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 0
+        },
+        {
+          "x": 568,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 1
+        },
+        {
+          "x": 84,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 2
+        },
+        {
+          "x": 568,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 3
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 260,
+          "y": 1210,
+          "width": 500,
+          "height": 160
+        }
+      ],
+      "titleText": null,
+      "cutX": null,
+      "centerLane": null
+    },
+    {
+      "id": "twin_train_burgundy",
+      "name": "Burgundy Steam Express",
+      "format": "twin",
+      "asset": "assets/twin/twin_train_burgundy.png",
+      "sha256": "7f6808a6baed12309e99472ca49af113f75ba59525b488c84370c115e4565585",
+      "palette": {
+        "background": "#5C2030",
+        "metal": "#D4B36A",
+        "accent": "lavender / cream"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "left"
+        },
+        {
+          "x": 552,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "right"
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 170,
+          "y": 1310,
+          "width": 270,
+          "height": 100
+        },
+        {
+          "x": 682,
+          "y": 1310,
+          "width": 270,
+          "height": 100
+        }
+      ],
+      "titleText": null,
+      "cutX": 512,
+      "centerLane": {
+        "x": 500,
+        "y": 0,
+        "width": 24,
+        "height": 1536,
+        "color": "#5C2030"
+      }
+    },
+    {
+      "id": "twin_owl_ivory_sage",
+      "name": "Ivory & Sage Owl Post",
+      "format": "twin",
+      "asset": "assets/twin/twin_owl_ivory_sage.png",
+      "sha256": "3985f8af83266ba072bbcd0d2131f7c54e4feed2081caaeff01e8130ca6972f4",
+      "palette": {
+        "background": "#F6F0E5",
+        "sage": "#A8B69E",
+        "olive": "#53654F",
+        "copper": "#BA8454",
+        "wax": "#9B3740"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "left"
+        },
+        {
+          "x": 552,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "right"
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 140,
+          "y": 1300,
+          "width": 290,
+          "height": 100
+        },
+        {
+          "x": 652,
+          "y": 1300,
+          "width": 290,
+          "height": 100
+        }
+      ],
+      "titleText": null,
+      "cutX": 512,
+      "centerLane": {
+        "x": 500,
+        "y": 0,
+        "width": 24,
+        "height": 1536,
+        "color": "#F6F0E5"
+      }
+    },
+    {
+      "id": "twin_observatory_plum_silver",
+      "name": "Plum & Silver Observatory",
+      "format": "twin",
+      "asset": "assets/twin/twin_observatory_plum_silver.png",
+      "sha256": "d90fbdf16e980bd154d2629dfbce7103f4a83c87c2de0fb420095437e03fd650",
+      "palette": {
+        "background": "#2B1E46",
+        "silver": "#D4D9E4",
+        "ice": "#A7C9E8"
+      },
+      "uniquePhotoCount": 4,
+      "windows": [
+        {
+          "x": 40,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "left"
+        },
+        {
+          "x": 40,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "left"
+        },
+        {
+          "x": 552,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2,
+          "strip": "right"
+        },
+        {
+          "x": 552,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3,
+          "strip": "right"
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 140,
+          "y": 1300,
+          "width": 280,
+          "height": 100
+        },
+        {
+          "x": 652,
+          "y": 1300,
+          "width": 280,
+          "height": 100
+        }
+      ],
+      "titleText": null,
+      "cutX": 512,
+      "centerLane": {
+        "x": 500,
+        "y": 0,
+        "width": 24,
+        "height": 1536,
+        "color": "#2B1E46"
+      }
+    }
+  ]
+}

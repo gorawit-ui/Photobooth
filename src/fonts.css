@@ -3,10 +3,10 @@
  * Bundled by Vite so they load offline at the venue and never fall back to
  * system fonts because a font CDN is slow or blocked.
  *
- *   IBM Plex Sans Thai  400 / 500 / 600  — UI, body, buttons (Thai + Latin)
- *   IM Fell English SC  400              — event title (antique storybook caps)
- *   Charmonman          700              — Thai display title (calligraphic)
- *   Cinzel Decorative   700              — countdown numbers
+ * One type system ("A · classic engraved"):
+ *   Cinzel              400–900 (variable) — English display: event title, headings, numerals, frame titles
+ *   Trirong             500 / 600 / 700    — Thai display: Thai title, Thai headings, frame titles
+ *   IBM Plex Sans Thai  400 / 500 / 600    — UI, body, buttons (Thai + Latin)
  */
 
 @font-face {
@@ -31,22 +31,29 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
-  src: url('./assets/fonts/CinzelDecorative-Bold.ttf') format('truetype');
-  font-weight: 700;
+  font-family: 'Cinzel';
+  src: url('./assets/fonts/Cinzel-Variable.ttf') format('truetype');
+  font-weight: 400 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IM Fell English SC';
-  src: url('./assets/fonts/IMFellEnglishSC-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: 'Trirong';
+  src: url('./assets/fonts/Trirong-Medium.ttf') format('truetype');
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Charmonman';
-  src: url('./assets/fonts/Charmonman-Bold.ttf') format('truetype');
+  font-family: 'Trirong';
+  src: url('./assets/fonts/Trirong-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Trirong';
+  src: url('./assets/fonts/Trirong-Bold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

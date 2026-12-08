@@ -1,3 +1,4 @@
+import { useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { MagicLoader } from '../components/MagicLoader';
 import { FILTERS } from '../lib/filters';
 import type { Look } from '../lib/look';
@@ -29,6 +30,13 @@ export function ResultScreen({
   onConfirm,
   onRetryGenerate,
 }: Props) {
+  // Each picture's real width/height, so both fit the screen whatever their shape
+  // (2:3 sheet, landscape or portrait GIF) instead of overflowing.
+  const [ar, setAr] = useState({ jpg: 2 / 3, gif: 1 });
+  const measure = (key: 'jpg' | 'gif') => (e: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+    if (w && h) setAr((a) => (Math.abs(a[key] - w / h) < 0.001 ? a : { ...a, [key]: w / h }));
+  };
   if (error) {
     return (
       <main className="screen result-screen result-screen--center">
@@ -61,12 +69,12 @@ export function ResultScreen({
       <h2 className="screen-title">✨ สำเร็จแล้ว! ✨</h2>
       <div className="result-body">
         <div className={rendering ? 'result-media is-busy' : 'result-media'} aria-busy={rendering}>
-          <figure className="result-card">
-            <img src={outputs.jpgUrl} alt="รูปรวม 4 ช็อต" draggable={false} />
+          <figure className="result-card" style={{ '--ar': ar.jpg } as CSSProperties}>
+            <img src={outputs.jpgUrl} alt="รูปรวม 4 ช็อต" draggable={false} onLoad={measure('jpg')} />
             <figcaption>รูปรวม</figcaption>
           </figure>
-          <figure className="result-card">
-            <img src={outputs.gifUrl} alt="GIF เคลื่อนไหว" draggable={false} />
+          <figure className="result-card is-gif" style={{ '--ar': ar.gif } as CSSProperties}>
+            <img src={outputs.gifUrl} alt="GIF เคลื่อนไหว" draggable={false} onLoad={measure('gif')} />
             <figcaption>GIF</figcaption>
           </figure>
           {rendering && <div className="result-busy" aria-hidden="true" />}

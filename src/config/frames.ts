@@ -34,6 +34,31 @@ export interface FrameConfig {
   slots: Slot[];
   /** Group key for the frame picker tabs (templates.json `groups`). */
   group?: string;
+  /**
+   * Extra windows that repeat one of the 4 shots (twin strips: the right
+   * strip shows shots 1–4 again — identical, not mirrored). Drawn exactly
+   * like `slots[photoIndex]`, same crop.
+   */
+  copies?: { slot: Slot; photoIndex: number }[];
+  /** Event title drawn as an editable text layer inside these boxes (frame pixels). */
+  title?: FrameTitle;
+  /**
+   * Part of the artwork file used as this frame (artwork pixels). The twin
+   * sheets hold two identical strips; a single strip uses the left half.
+   */
+  backgroundSource?: Slot;
+}
+
+export interface FrameTitle {
+  /** One box per strip / plaque; the same title is set in each. */
+  areas: Slot[];
+  /** Lines, top to bottom (English display, English subtitle, Thai). */
+  lines: string[];
+  color: string;
+  /** Second colour for the Thai line (optional). */
+  accent?: string;
+  /** Soft shadow/halo behind the text for legibility. */
+  shadow?: string;
 }
 
 export interface FrameGroup {
@@ -92,8 +117,44 @@ interface TemplatesJson {
   photoSlots: Slot[];
   /** Picker tab names by group key, in display order. */
   groups?: Record<string, string>;
+  /** Event title lines set on frames that have `textSafeAreas`. */
+  eventTitle?: { lines: string[] };
   /** A template may override `photoSlots` with its own layout. */
-  templates: { id: string; file: string; name?: string; group?: string; photoSlots?: Slot[] }[];
+  templates: TemplateJson[];
+}
+
+interface TemplateJson {
+  id: string;
+  file: string;
+  name?: string;
+  group?: string;
+  photoSlots?: Slot[];
+  /**
+   * Manifest-style windows (half-open pixel rects). Several windows may show
+   * the same `photoIndex` (twin strips); the first window of each index is
+   * the one the camera preview and crop are shaped after.
+   */
+  windows?: (Slot & { photoIndex: number })[];
+  textSafeAreas?: Slot[];
+  title?: { color: string; accent?: string; shadow?: string };
+  /** Use only this part of the artwork (e.g. the left strip of a twin sheet). */
+  viewport?: Slot;
+}
+
+const inside = (s: Slot, v: Slot) => s.x >= v.x && s.y >= v.y && s.x + s.width <= v.x + v.width && s.y + s.height <= v.y + v.height;
+const shift = <T extends Slot>(s: T, v: Slot): T => ({ ...s, x: s.x - v.x, y: s.y - v.y });
+
+/** Split manifest windows into the 4 shot slots (in shot order) and the repeats. */
+function fromWindows(windows: (Slot & { photoIndex: number })[]) {
+  const slots: Slot[] = [];
+  const copies: { slot: Slot; photoIndex: number }[] = [];
+  for (const w of windows) {
+    const slot = { x: w.x, y: w.y, width: w.width, height: w.height };
+    if (!isSlot(slot) || !Number.isInteger(w.photoIndex) || w.photoIndex < 0) throw new Error('Bad window');
+    if (slots[w.photoIndex]) copies.push({ slot, photoIndex: w.photoIndex });
+    else slots[w.photoIndex] = slot;
+  }
+  return { slots, copies };
 }
 
 function isSlot(v: unknown): v is Slot {
@@ -112,16 +173,26 @@ export async function loadFrameCatalog(): Promise<FrameCatalog> {
     const json = (await res.json()) as TemplatesJson;
     const { width, height } = json.canvas;
     const templates = json.templates.map((t): FrameConfig => {
-      const slots = t.photoSlots ?? json.photoSlots;
+      const vp = t.viewport && isSlot(t.viewport) ? t.viewport : null;
+      const windows = vp && t.windows ? t.windows.filter((w) => inside(w, vp)).map((w) => shift(w, vp)) : t.windows;
+      const areas = vp ? (t.textSafeAreas ?? []).filter((a) => inside(a, vp)).map((a) => shift(a, vp)) : t.textSafeAreas;
+      const { slots, copies } = windows ? fromWindows(windows) : { slots: t.photoSlots ?? json.photoSlots, copies: [] };
       if (slots.length !== 4 || !slots.every(isSlot)) throw new Error(`Bad slots for ${t.id}`);
+      const lines = json.eventTitle?.lines ?? [];
       return {
         id: t.id,
         name: t.name ?? t.id,
         backgroundImage: `/frames/${t.file}`,
-        size: { width, height },
+        size: vp ? { width: vp.width, height: vp.height } : { width, height },
+        backgroundSource: vp ?? undefined,
         slots,
+        copies,
         slotRadius: 0,
         group: t.group,
+        title:
+          t.title && areas?.length && lines.length
+            ? { areas: areas.filter(isSlot), lines, ...t.title }
+            : undefined,
       };
     });
     if (!templates.length) throw new Error('No templates');

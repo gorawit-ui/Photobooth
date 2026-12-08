@@ -1,8 +1,7 @@
 {
   "canvas": {
     "width": 1024,
-    "height": 1536,
-    "ratio": "2:3"
+    "height": 1536
   },
   "photoSlots": [
     {
@@ -31,206 +30,629 @@
     }
   ],
   "groups": {
-    "classic": "กรอบคลาสสิก 2×2",
-    "special": "เลย์เอาต์พิเศษ"
+    "classic": "คลาสสิก 2×2",
+    "twin": "แถบยาว 1×4"
+  },
+  "eventTitle": {
+    "lines": [
+      "TDFB OUTING",
+      "The Order of Unity",
+      "ภาคีแห่งความสามัคคี"
+    ]
   },
   "templates": [
     {
-      "id": "great-hall",
-      "file": "great-hall.jpg",
-      "name": "ห้องโถงเทียนลอย",
-      "group": "classic"
+      "id": "classic_observatory_plum_silver",
+      "file": "tdfb/classic_observatory_plum_silver.png",
+      "name": "หอดูดาวพลัมเงิน",
+      "group": "classic",
+      "windows": [
+        {
+          "x": 84,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 0
+        },
+        {
+          "x": 568,
+          "y": 94,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 1
+        },
+        {
+          "x": 84,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 2
+        },
+        {
+          "x": 568,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 3
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 260,
+          "y": 1210,
+          "width": 500,
+          "height": 160
+        }
+      ],
+      "title": {
+        "color": "#E6EAF2",
+        "accent": "#A7C9E8",
+        "shadow": "rgba(20,10,40,0.7)"
+      }
     },
     {
-      "id": "night-express",
-      "file": "night-express.jpg",
-      "name": "รถไฟสายราตรี",
-      "group": "classic"
-    },
-    {
-      "id": "owl-post",
-      "file": "owl-post.jpg",
+      "id": "classic_owl_ivory_sage",
+      "file": "tdfb/classic_owl_ivory_sage.png",
       "name": "จดหมายนกฮูก",
-      "group": "classic"
-    },
-    {
-      "id": "pearl-blue-hall",
-      "file": "pearl-blue-hall.jpg",
-      "name": "ห้องโถงไข่มุก",
-      "group": "classic"
-    },
-    {
-      "id": "mint-vintage-express",
-      "file": "mint-vintage-express.jpg",
-      "name": "รถไฟสีมินต์",
-      "group": "classic"
-    },
-    {
-      "id": "blush-owl-post",
-      "file": "blush-owl-post.jpg",
-      "name": "จดหมายสีชมพู",
-      "group": "classic"
-    },
-    {
-      "id": "spellbook-hero",
-      "file": "spellbook-hero.jpg",
-      "name": "สมุดเวทมนตร์",
-      "group": "special",
-      "photoSlots": [
+      "group": "classic",
+      "windows": [
         {
-          "x": 64,
-          "y": 80,
-          "width": 896,
-          "height": 600
-        },
-        {
-          "x": 64,
-          "y": 746,
-          "width": 272,
-          "height": 340
-        },
-        {
-          "x": 376,
-          "y": 746,
-          "width": 272,
-          "height": 340
-        },
-        {
-          "x": 688,
-          "y": 746,
-          "width": 272,
-          "height": 340
-        }
-      ]
-    },
-    {
-      "id": "travel-ticket-strip",
-      "file": "travel-ticket-strip.jpg",
-      "name": "ตั๋วรถไฟวิเศษ",
-      "group": "special",
-      "photoSlots": [
-        {
-          "x": 94,
-          "y": 68,
-          "width": 836,
-          "height": 234
-        },
-        {
-          "x": 94,
-          "y": 342,
-          "width": 836,
-          "height": 234
-        },
-        {
-          "x": 94,
-          "y": 616,
-          "width": 836,
-          "height": 234
-        },
-        {
-          "x": 94,
-          "y": 890,
-          "width": 836,
-          "height": 234
-        }
-      ]
-    },
-    {
-      "id": "pearl-observatory",
-      "file": "pearl-observatory.jpg",
-      "name": "หอดูดาวไข่มุก",
-      "group": "special",
-      "photoSlots": [
-        {
-          "x": 64,
+          "x": 84,
           "y": 94,
-          "width": 544,
-          "height": 1020
+          "width": 372,
+          "height": 454,
+          "photoIndex": 0
         },
         {
-          "x": 652,
+          "x": 568,
           "y": 94,
-          "width": 308,
-          "height": 308
+          "width": 372,
+          "height": 454,
+          "photoIndex": 1
         },
         {
-          "x": 652,
-          "y": 450,
-          "width": 308,
-          "height": 308
+          "x": 84,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 2
         },
         {
-          "x": 652,
-          "y": 806,
-          "width": 308,
-          "height": 308
+          "x": 568,
+          "y": 663,
+          "width": 372,
+          "height": 454,
+          "photoIndex": 3
         }
-      ]
+      ],
+      "textSafeAreas": [
+        {
+          "x": 260,
+          "y": 1210,
+          "width": 500,
+          "height": 160
+        }
+      ],
+      "title": {
+        "color": "#4E5F49",
+        "accent": "#9B3740",
+        "shadow": "rgba(255,250,240,0.6)"
+      }
     },
     {
-      "id": "postal-map",
-      "file": "postal-map.jpg",
-      "name": "แผนที่ไปรษณีย์ลับ",
-      "group": "special",
-      "photoSlots": [
+      "id": "twin_train_burgundy",
+      "file": "tdfb/twin_train_burgundy.png",
+      "name": "รถไฟไอน้ำ",
+      "group": "twin",
+      "windows": [
         {
-          "x": 64,
-          "y": 80,
-          "width": 600,
-          "height": 220
+          "x": 40,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0
         },
         {
-          "x": 360,
-          "y": 360,
-          "width": 600,
-          "height": 220
+          "x": 40,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1
         },
         {
-          "x": 64,
-          "y": 640,
-          "width": 600,
-          "height": 220
+          "x": 40,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2
         },
         {
-          "x": 360,
-          "y": 920,
-          "width": 600,
-          "height": 220
+          "x": 40,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3
+        },
+        {
+          "x": 552,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0
+        },
+        {
+          "x": 552,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1
+        },
+        {
+          "x": 552,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2
+        },
+        {
+          "x": 552,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3
         }
-      ]
+      ],
+      "textSafeAreas": [
+        {
+          "x": 170,
+          "y": 1310,
+          "width": 270,
+          "height": 100
+        },
+        {
+          "x": 682,
+          "y": 1310,
+          "width": 270,
+          "height": 100
+        }
+      ],
+      "title": {
+        "color": "#F3D9A0",
+        "shadow": "rgba(40,8,16,0.65)"
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 512,
+        "height": 1536
+      }
     },
     {
-      "id": "field-journal",
-      "file": "field-journal.jpg",
-      "name": "สมุดบันทึกต้องมนตร์",
-      "group": "special",
-      "photoSlots": [
+      "id": "twin_observatory_plum_silver",
+      "file": "tdfb/twin_observatory_plum_silver.png",
+      "name": "หอดูดาว",
+      "group": "twin",
+      "windows": [
         {
-          "x": 64,
-          "y": 80,
-          "width": 560,
-          "height": 390
+          "x": 40,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0
         },
         {
-          "x": 680,
-          "y": 140,
+          "x": 40,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1
+        },
+        {
+          "x": 40,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2
+        },
+        {
+          "x": 40,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3
+        },
+        {
+          "x": 552,
+          "y": 40,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 0
+        },
+        {
+          "x": 552,
+          "y": 348,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 1
+        },
+        {
+          "x": 552,
+          "y": 656,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 2
+        },
+        {
+          "x": 552,
+          "y": 964,
+          "width": 432,
+          "height": 288,
+          "photoIndex": 3
+        }
+      ],
+      "textSafeAreas": [
+        {
+          "x": 140,
+          "y": 1300,
           "width": 280,
-          "height": 400
+          "height": 100
         },
         {
-          "x": 64,
-          "y": 600,
-          "width": 320,
-          "height": 500
-        },
-        {
-          "x": 440,
-          "y": 640,
-          "width": 520,
-          "height": 390
+          "x": 652,
+          "y": 1300,
+          "width": 280,
+          "height": 100
         }
-      ]
+      ],
+      "title": {
+        "color": "#E6EAF2",
+        "accent": "#A7C9E8",
+        "shadow": "rgba(20,10,40,0.7)"
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 512,
+        "height": 1536
+      }
     }
   ],
-  "notes": "Theme: The Order of Unity. Slot positions verified against the artwork: every pixel inside each slot is white. Special layouts come from layouts.json in the designer handoff. Older templates (castle-classic, enchanted-garden, moonlit-castle) are kept in this folder but not listed; add them back here to show them again."
+  "archive": {
+    "note": "Not shown in the picker. Kept for reference / later use; IDs stay valid if re-listed.",
+    "templates": [
+      {
+        "id": "classic_train_burgundy",
+        "file": "tdfb/classic_train_burgundy.png",
+        "name": "รถไฟไอน้ำเบอร์กันดี",
+        "group": "classic",
+        "windows": [
+          {
+            "x": 84,
+            "y": 94,
+            "width": 372,
+            "height": 454,
+            "photoIndex": 0
+          },
+          {
+            "x": 568,
+            "y": 94,
+            "width": 372,
+            "height": 454,
+            "photoIndex": 1
+          },
+          {
+            "x": 84,
+            "y": 663,
+            "width": 372,
+            "height": 454,
+            "photoIndex": 2
+          },
+          {
+            "x": 568,
+            "y": 663,
+            "width": 372,
+            "height": 454,
+            "photoIndex": 3
+          }
+        ],
+        "textSafeAreas": [
+          {
+            "x": 350,
+            "y": 1220,
+            "width": 490,
+            "height": 160
+          }
+        ],
+        "title": {
+          "color": "#F3D9A0",
+          "shadow": "rgba(40,8,16,0.65)"
+        }
+      },
+      {
+        "id": "twin_owl_ivory_sage",
+        "file": "tdfb/twin_owl_ivory_sage.png",
+        "name": "จดหมายนกฮูก งาช้างเซจ",
+        "group": "twin",
+        "windows": [
+          {
+            "x": 40,
+            "y": 40,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 0
+          },
+          {
+            "x": 40,
+            "y": 348,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 1
+          },
+          {
+            "x": 40,
+            "y": 656,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 2
+          },
+          {
+            "x": 40,
+            "y": 964,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 3
+          },
+          {
+            "x": 552,
+            "y": 40,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 0
+          },
+          {
+            "x": 552,
+            "y": 348,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 1
+          },
+          {
+            "x": 552,
+            "y": 656,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 2
+          },
+          {
+            "x": 552,
+            "y": 964,
+            "width": 432,
+            "height": 288,
+            "photoIndex": 3
+          }
+        ],
+        "textSafeAreas": [
+          {
+            "x": 140,
+            "y": 1300,
+            "width": 290,
+            "height": 100
+          },
+          {
+            "x": 652,
+            "y": 1300,
+            "width": 290,
+            "height": 100
+          }
+        ],
+        "title": {
+          "color": "#4E5F49",
+          "accent": "#9B3740",
+          "shadow": "rgba(255,250,240,0.6)"
+        },
+        "viewport": {
+          "x": 0,
+          "y": 0,
+          "width": 512,
+          "height": 1536
+        }
+      },
+      {
+        "id": "great-hall",
+        "file": "great-hall.jpg",
+        "name": "ห้องโถงเทียนลอย",
+        "group": "classic"
+      },
+      {
+        "id": "night-express",
+        "file": "night-express.jpg",
+        "name": "รถไฟสายราตรี",
+        "group": "classic"
+      },
+      {
+        "id": "owl-post",
+        "file": "owl-post.jpg",
+        "name": "จดหมายนกฮูก",
+        "group": "classic"
+      },
+      {
+        "id": "pearl-blue-hall",
+        "file": "pearl-blue-hall.jpg",
+        "name": "ห้องโถงไข่มุก",
+        "group": "classic"
+      },
+      {
+        "id": "mint-vintage-express",
+        "file": "mint-vintage-express.jpg",
+        "name": "รถไฟสีมินต์",
+        "group": "classic"
+      },
+      {
+        "id": "blush-owl-post",
+        "file": "blush-owl-post.jpg",
+        "name": "จดหมายสีชมพู",
+        "group": "classic"
+      },
+      {
+        "id": "spellbook-hero",
+        "file": "spellbook-hero.jpg",
+        "name": "สมุดเวทมนตร์",
+        "group": "special",
+        "photoSlots": [
+          {
+            "x": 64,
+            "y": 80,
+            "width": 896,
+            "height": 600
+          },
+          {
+            "x": 64,
+            "y": 746,
+            "width": 272,
+            "height": 340
+          },
+          {
+            "x": 376,
+            "y": 746,
+            "width": 272,
+            "height": 340
+          },
+          {
+            "x": 688,
+            "y": 746,
+            "width": 272,
+            "height": 340
+          }
+        ]
+      },
+      {
+        "id": "travel-ticket-strip",
+        "file": "travel-ticket-strip.jpg",
+        "name": "ตั๋วรถไฟวิเศษ",
+        "group": "special",
+        "photoSlots": [
+          {
+            "x": 94,
+            "y": 68,
+            "width": 836,
+            "height": 234
+          },
+          {
+            "x": 94,
+            "y": 342,
+            "width": 836,
+            "height": 234
+          },
+          {
+            "x": 94,
+            "y": 616,
+            "width": 836,
+            "height": 234
+          },
+          {
+            "x": 94,
+            "y": 890,
+            "width": 836,
+            "height": 234
+          }
+        ]
+      },
+      {
+        "id": "pearl-observatory",
+        "file": "pearl-observatory.jpg",
+        "name": "หอดูดาวไข่มุก",
+        "group": "special",
+        "photoSlots": [
+          {
+            "x": 64,
+            "y": 94,
+            "width": 544,
+            "height": 1020
+          },
+          {
+            "x": 652,
+            "y": 94,
+            "width": 308,
+            "height": 308
+          },
+          {
+            "x": 652,
+            "y": 450,
+            "width": 308,
+            "height": 308
+          },
+          {
+            "x": 652,
+            "y": 806,
+            "width": 308,
+            "height": 308
+          }
+        ]
+      },
+      {
+        "id": "postal-map",
+        "file": "postal-map.jpg",
+        "name": "แผนที่ไปรษณีย์ลับ",
+        "group": "special",
+        "photoSlots": [
+          {
+            "x": 64,
+            "y": 80,
+            "width": 600,
+            "height": 220
+          },
+          {
+            "x": 360,
+            "y": 360,
+            "width": 600,
+            "height": 220
+          },
+          {
+            "x": 64,
+            "y": 640,
+            "width": 600,
+            "height": 220
+          },
+          {
+            "x": 360,
+            "y": 920,
+            "width": 600,
+            "height": 220
+          }
+        ]
+      },
+      {
+        "id": "field-journal",
+        "file": "field-journal.jpg",
+        "name": "สมุดบันทึกต้องมนตร์",
+        "group": "special",
+        "photoSlots": [
+          {
+            "x": 64,
+            "y": 80,
+            "width": 560,
+            "height": 390
+          },
+          {
+            "x": 680,
+            "y": 140,
+            "width": 280,
+            "height": 400
+          },
+          {
+            "x": 64,
+            "y": 600,
+            "width": 320,
+            "height": 500
+          },
+          {
+            "x": 440,
+            "y": 640,
+            "width": 520,
+            "height": 390
+          }
+        ]
+      }
+    ]
+  }
 }

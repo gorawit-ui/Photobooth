@@ -4,6 +4,7 @@ import type { FrameConfig, FrameGroup } from '../config/frames';
 import { useSpacebar } from '../hooks/useSpacebar';
 import { canvasToBlob, releaseCanvas } from '../lib/canvas';
 import { composeFrame, loadFrameAssets } from '../lib/compose';
+import { frameSize } from '../config/frames';
 
 interface Props {
   frames: FrameConfig[];
@@ -23,7 +24,8 @@ function useFramePreviews(frames: FrameConfig[]) {
     const urls: string[] = [];
     frames.forEach(async (frame) => {
       const assets = await loadFrameAssets(frame);
-      const canvas = composeFrame(frame, assets, [], { width: 400, height: 600, mirror: MIRROR_OUTPUT });
+      const { width, height } = frameSize(frame);
+      const canvas = composeFrame(frame, assets, [], { width: Math.round((600 * width) / height), height: 600, mirror: MIRROR_OUTPUT });
       const blob = await canvasToBlob(canvas, 'image/jpeg', 0.85);
       releaseCanvas(canvas);
       if (cancelled) return;
@@ -39,27 +41,49 @@ function useFramePreviews(frames: FrameConfig[]) {
   return previews;
 }
 
+/** One line under each section heading. */
+const GROUP_NOTES: Record<string, string> = {
+  classic: '4 รูป 4 ท่า · ช่องรูปแนวตั้ง',
+  twin: '4 รูปแนวนอน เรียงเป็นแถบยาว (2×6 นิ้ว)',
+};
+
 export function FrameSelectScreen({ frames, groups, selectedId, onSelect, onConfirm, onBack }: Props) {
   const previews = useFramePreviews(frames);
   useSpacebar(onConfirm);
 
-  // Open on the tab that holds the selected frame.
-  const selectedGroup = frames.find((f) => f.id === selectedId)?.group;
-  const [tab, setTab] = useState(() => selectedGroup ?? groups[0]?.id ?? '');
-  const activeTab = groups.some((g) => g.id === tab) ? tab : (selectedGroup ?? groups[0]?.id ?? '');
-  const shown = groups.length ? frames.filter((f) => f.group === activeTab) : frames;
+  // Every format is shown at once, in labelled sections (no tabs to hide one).
+  const sections = groups.length
+    ? groups.map((g) => ({ ...g, frames: frames.filter((f) => f.group === g.id) })).filter((g) => g.frames.length)
+    : [{ id: 'all', name: '', frames }];
+  const perRow = Math.max(...sections.map((g) => g.frames.length));
 
-  const switchTab = (id: string) => {
-    setTab(id);
-    // Keep a visible frame selected so "ใช้กรอบนี้" always matches what's on screen.
-    if (selectedGroup !== id) {
-      const first = frames.find((f) => f.group === id);
-      if (first) onSelect(first.id);
-    }
+  const card = (f: FrameConfig) => {
+    const selected = f.id === selectedId;
+    const { width, height } = frameSize(f);
+    // Cards share one height; a narrow strip gets a narrower card.
+    const style = { '--thumb-ar': width / height, '--card-k': width / height / (2 / 3) } as CSSProperties;
+    return (
+      <button
+        type="button"
+        key={f.id}
+        role="radio"
+        aria-checked={selected}
+        style={style}
+        className={selected ? 'frame-card is-selected' : 'frame-card'}
+        onClick={() => onSelect(f.id)}
+        onDoubleClick={onConfirm}
+      >
+        <div className="frame-thumb">
+          {previews[f.id] ? <img src={previews[f.id]} alt="" draggable={false} /> : <div className="frame-thumb-loading" />}
+          {selected && <span className="frame-check" aria-hidden="true">✓</span>}
+        </div>
+        <span className="frame-name">{f.name}</span>
+      </button>
+    );
   };
 
   return (
-    <main className={groups.length ? 'screen frame-screen has-tabs' : 'screen frame-screen'}>
+    <main className={sections.length > 1 ? 'screen frame-screen has-sections' : 'screen frame-screen'}>
       <header className="screen-header">
         <button type="button" className="btn btn-ghost btn-small" onClick={onBack}>
           ‹ หน้าแรก
@@ -68,52 +92,22 @@ export function FrameSelectScreen({ frames, groups, selectedId, onSelect, onConf
         <span className="header-spacer" />
       </header>
 
-      {groups.length > 0 && (
-        <div className="frame-tabs" role="tablist" aria-label="ประเภทกรอบ">
-          {groups.map((g) => (
-            <button
-              type="button"
-              key={g.id}
-              role="tab"
-              aria-selected={g.id === activeTab}
-              className={g.id === activeTab ? 'frame-tab is-active' : 'frame-tab'}
-              onClick={() => switchTab(g.id)}
-            >
-              {g.name}
-              <span className="frame-tab-count">{frames.filter((f) => f.group === g.id).length}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
       <div
         className="frame-grid scrollable"
-        style={{ '--n': shown.length, '--cols-p': Math.ceil(shown.length / 2) } as CSSProperties}
+        style={{ '--n': frames.length, '--cols-p': perRow } as CSSProperties}
       >
         <div className="frame-grid-inner" role="radiogroup" aria-label="กรอบรูป">
-          {shown.map((f) => {
-            const selected = f.id === selectedId;
-            return (
-              <button
-                type="button"
-                key={f.id}
-                role="radio"
-                aria-checked={selected}
-                className={selected ? 'frame-card is-selected' : 'frame-card'}
-                onClick={() => onSelect(f.id)}
-                onDoubleClick={onConfirm}
-              >
-                <div className="frame-thumb">
-                  {previews[f.id] ? (
-                    <img src={previews[f.id]} alt="" draggable={false} />
-                  ) : (
-                    <div className="frame-thumb-loading" />
-                  )}
-                </div>
-                <span className="frame-name">{f.name}</span>
-              </button>
-            );
-          })}
+          {sections.map((g) => (
+            <section key={g.id} className="frame-section" aria-label={g.name || undefined}>
+              {g.name && (
+                <header className="frame-section-head">
+                  <h3>{g.name}</h3>
+                  {GROUP_NOTES[g.id] && <p>{GROUP_NOTES[g.id]}</p>}
+                </header>
+              )}
+              <div className="frame-section-cards">{g.frames.map(card)}</div>
+            </section>
+          ))}
         </div>
       </div>
 

@@ -1,0 +1,16 @@
+# Used by deploy/gcp-deploy.sh: build the image with the Drive URL baked in, push to Artifact Registry.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg=VITE_DRIVE_UPLOAD_URL=${_DRIVE_URL}
+      - -t
+      - ${_IMAGE}
+      - .
+images:
+  - ${_IMAGE}
+substitutions:
+  _DRIVE_URL: ''
+  _IMAGE: ''
+options:
+  logging: CLOUD_LOGGING_ONLY
