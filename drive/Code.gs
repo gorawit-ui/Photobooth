@@ -10,7 +10,7 @@
  */
 
 /** ID of the Drive folder for this event (from its URL: drive.google.com/drive/folders/<ID>). */
-const FOLDER_ID = 'PASTE_EVENT_FOLDER_ID_HERE';
+const FOLDER_ID = '1njF1-On8wh3Z99IgyVHFxrKqiFcpPRdG'; // TDFB Outing photo folder
 
 /** Must match VITE_DRIVE_UPLOAD_KEY on the website (default 'tdfb-booth'). Light protection against random uploads. */
 const KEY = 'tdfb-booth';

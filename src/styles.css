@@ -1375,6 +1375,9 @@ h1, h2, h3, p { margin: 0; }
   width: min(420px, 100%);
 }
 .download-actions .btn { width: 100%; }
+.qr-card--main { flex-direction: column; text-align: center; padding: 22px; }
+.qr-card--main .qr-text { align-items: center; text-align: center; }
+.qr-card--main .qr-placeholder { width: 260px; height: 260px; }
 .btn-done { margin-top: 12px; }
 
 @media (orientation: portrait) {
