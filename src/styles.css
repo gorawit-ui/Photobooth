@@ -1663,3 +1663,5 @@ h1, h2, h3, p { margin: 0; }
     overscroll-behavior: contain;
   }
 }
+/* Links styled as buttons inherit the page colour: keep the gold button's dark ink readable. */
+.photo-page-actions a.btn-gold { color: var(--navy-900, #0b1238); text-shadow: none; }
