@@ -1615,18 +1615,25 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* ---------- Guest photo page (?p=…) ---------- */
+/* The page is its own scroll container (the app locks <body> for kiosk use), so it always scrolls
+   when a phone is too short; the photo is also sized to leave room for the buttons. */
 .photo-page {
-  min-height: 100dvh;
-  padding: 24px 16px 40px;
+  position: fixed;
+  inset: 0;
+  padding: 16px 16px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   background: radial-gradient(120% 80% at 50% 0%, #1a2466 0%, #0b1238 55%, #060a1f 100%);
   color: var(--text, #f2e6c9);
   font-family: var(--font-sans);
   text-align: center;
+  overflow-x: hidden;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   user-select: text;
 }
 .photo-page-head h1 {
@@ -1639,13 +1646,31 @@ h1, h2, h3, p { margin: 0; }
 }
 .photo-page-eyebrow { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.08em; font-size: 0.8rem; color: #edd59c; }
 .photo-page-img {
-  width: min(100%, 520px);
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  /* leave ~320px for the heading, note and the two buttons; never smaller than 260px (then the page scrolls) */
+  max-height: max(260px, calc(100vh - 320px));
+  max-height: max(260px, calc(100dvh - 320px));
   border-radius: 12px;
   box-shadow: 0 0 0 2px rgba(246, 215, 126, 0.5), 0 18px 40px rgba(0, 0, 0, 0.5);
   -webkit-touch-callout: default;
 }
-.photo-page-actions { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); }
+/* Buttons stay at the bottom edge while the page scrolls, so they are always reachable. */
+.photo-page-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 360px);
+  margin-top: auto;
+  padding: 14px 0 calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(6, 10, 31, 0), #060a1f 32%);
+}
 .photo-page-actions .btn { justify-content: center; text-decoration: none; }
 .photo-page-note { margin: 0; color: var(--text-dim, #c9bfa6); font-size: 0.9rem; line-height: 1.5; max-width: 420px; }
 

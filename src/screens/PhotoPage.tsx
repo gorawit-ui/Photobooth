@@ -22,6 +22,7 @@ export function PhotoPage({ jpgId, gifId }: { jpgId: string; gifId: string | nul
       ) : (
         <img className="photo-page-img" src={driveImageUrl(jpgId)} alt="รูปรวม 4 ช็อต" onError={() => setFailed(true)} />
       )}
+      <p className="photo-page-note">บน iPhone: เปิดรูปแล้วกดค้างที่รูป › "บันทึกลงรูปภาพ"</p>
       <div className="photo-page-actions">
         <a className="btn btn-gold btn-large" href={driveDownloadUrl(jpgId)}>
           <DownloadIcon /> Download Photo
@@ -32,7 +33,6 @@ export function PhotoPage({ jpgId, gifId }: { jpgId: string; gifId: string | nul
           </a>
         )}
       </div>
-      <p className="photo-page-note">บน iPhone: เปิดรูปแล้วกดค้างที่รูป › "บันทึกลงรูปภาพ"</p>
     </main>
   );
 }
