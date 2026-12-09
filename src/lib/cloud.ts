@@ -109,4 +109,3 @@ export function readShareParam(search = window.location.search): { jpgId: string
 /** Public Drive URLs for a file shared "anyone with the link". */
 export const driveImageUrl = (id: string, width = 2000) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}`;
 export const driveDownloadUrl = (id: string) => `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
-export const driveViewUrl = (id: string) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
