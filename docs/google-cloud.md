@@ -36,17 +36,57 @@
    ```
 
 ## ขั้นที่ 2: เอาโค้ดลง Cloud Shell
-repo เป็น private: ตอนถามรหัสผ่าน ให้ใช้ **GitHub Personal Access Token** แทนรหัสผ่าน
-- สร้าง token ที่ GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
-- ให้สิทธิ์ repo นี้แบบ Contents: Read-only
+repo เป็น private Cloud Shell จึงต้องยืนยันตัวตนกับ GitHub ก่อน GitHub **ไม่รับรหัสผ่านปกติ** ในขั้นนี้ ต้องใช้ **Personal Access Token (PAT)** แทน
 
+**ไม่จำเป็นต้องย้าย repo ไป organization ก่อน** deploy จาก repo ไหนก็ได้ (ดูหัวข้อ "ถ้าย้าย repo ภายหลัง" ด้านล่าง)
+
+### 2.1 สร้าง token บน GitHub (ครั้งเดียว ประมาณ 2 นาที)
+1. เข้า github.com ด้วยบัญชีที่เข้า repo Photobooth ได้ → คลิกรูปโปรไฟล์มุมขวาบน → **Settings**
+2. เมนูซ้ายล่างสุด → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
+3. กรอก:
+   - **Token name:** `cloud-shell-photobooth`
+   - **Expiration:** 30 days (หรือตามที่ต้องการ)
+   - **Resource owner:** บัญชีหรือ organization ที่เป็นเจ้าของ repo (ตอนนี้คือ `gorawit-ui`)
+   - **Repository access:** **Only select repositories** → เลือก `Photobooth`
+   - **Permissions → Repository permissions → Contents:** **Read-only** (Metadata จะเป็น Read-only ให้เอง)
+4. กด **Generate token** → **copy token ทันที** (ขึ้นต้นด้วย `github_pat_…` และจะเห็นได้ครั้งเดียว)
+   - ถ้า repo อยู่ใน organization แล้ว อาจต้องรอ admin ของ organization อนุมัติ token ก่อนใช้ได้
+
+### 2.2 clone ใน Cloud Shell
 ```bash
 git clone -b claude/magical-photo-booth-eefh90 https://github.com/gorawit-ui/Photobooth.git
-cd Photobooth
 ```
-ถ้าย้าย repo เข้า organization แล้ว ให้เปลี่ยน `gorawit-ui` เป็นชื่อ organization
+Cloud Shell จะถาม 2 ครั้ง
+| คำถาม | ใส่อะไร |
+|---|---|
+| `Username for 'https://github.com':` | **ชื่อผู้ใช้ GitHub** ของคนที่สร้าง token (ไม่ใช่อีเมล) แล้วกด Enter |
+| `Password for 'https://…@github.com':` | **วาง token** (`github_pat_…`) **ไม่ใช่รหัสผ่าน GitHub** แล้วกด Enter |
 
-**ให้ git จำ token ไว้ใช้รอบหน้า (ไม่บังคับ):** `git config --global credential.helper store`
+- ตอนวาง token **จะไม่มีตัวอักษรขึ้นบนจอเลย** ซึ่งเป็นเรื่องปกติ วางครั้งเดียวด้วย `Ctrl+V` (Mac ใช้ `Cmd+V`) หรือคลิกขวา → Paste แล้วกด Enter
+- สำเร็จจะขึ้น `Receiving objects: 100% … done.` จากนั้นพิมพ์
+  ```bash
+  cd Photobooth
+  ```
+
+| ถ้าขึ้น | แปลว่า / แก้ |
+|---|---|
+| `Authentication failed` / `Invalid username or token` | ใส่รหัสผ่านแทน token หรือ token หมดอายุ ให้สร้างใหม่ตาม 2.1 |
+| `Repository not found` | token ไม่ได้เลือก repo นี้ หรือชื่อ repo / owner ใน URL ผิด |
+| `Write access to repository not granted` / `403` | ใช้ได้แค่การ clone อยู่แล้ว ถ้าขึ้นตอน clone ให้เช็กว่า token ได้สิทธิ์ Contents: Read-only |
+
+**ไม่ต้องใส่ token ซ้ำทุกครั้ง (ไม่บังคับ):** ให้ Cloud Shell จำไว้ 1 วัน
+```bash
+git config --global credential.helper 'cache --timeout=86400'
+```
+ไม่แนะนำ `credential.helper store` เพราะจะเก็บ token เป็นข้อความธรรมดาในเครื่อง
+
+### ถ้าย้าย repo ไป organization ภายหลัง (เช่น `tdfb-th`)
+- GitHub ส่งต่อ URL เก่าไปที่ใหม่ให้อัตโนมัติ คำสั่งเดิมยังใช้ได้ แต่ควรเปลี่ยนให้ตรง:
+  ```bash
+  cd ~/Photobooth && git remote set-url origin https://github.com/tdfb-th/Photobooth.git
+  ```
+- **token เดิมจะเข้า repo ที่ย้ายแล้วไม่ได้** ต้องสร้าง token ใหม่โดยเลือก Resource owner เป็น organization
+- ต้องต่อ Vercel ใหม่ (ถ้ายังใช้) ส่วน Cloud Run ไม่กระทบ เพราะไม่ได้ผูกกับ GitHub
 
 ## ขั้นที่ 3: Deploy เว็บครั้งแรก (คำสั่งเดียว)
 ```bash
