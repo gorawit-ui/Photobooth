@@ -14,7 +14,7 @@ import { composeFrame, type Drawable, type FrameAssets } from './compose';
 import { applyFilter, type FilterId } from './filters';
 import { createGif } from './gif';
 import { composeScene, loadSceneImage, personCoverage } from './scene';
-import { segmentPerson } from './segment';
+import { segmentationEnabled, segmenterReady, segmentPerson } from './segment';
 import { isVideoFrame, sharpen, sharpenFor } from './sharpen';
 
 export interface Look {
@@ -116,9 +116,10 @@ export function gifAspect(frame: FrameConfig): number {
 const sameAspect = (a: number, b: number) => Math.abs(a / b - 1) < 0.005;
 
 /**
- * Crop one shot and give it the magic background (if a person is found).
- * Runs right after each shot is taken, during the pause before the next
- * countdown, so nothing is left to do after the last shot but the outputs.
+ * Crop one shot (and brighten it). Light work: runs right after each shot is
+ * taken. The heavy part, the magic background, is addScene(), run after the
+ * last shot so it never competes with a countdown.
+ * With `withScene` the background is added here too (fallback path).
  */
 export async function prepareShot(
   src: Drawable,
@@ -127,6 +128,7 @@ export async function prepareShot(
   mirror: boolean,
   /** Slot height in the exported JPG. */
   maxHeight = 1080,
+  withScene = true,
 ): Promise<PreparedShot> {
   const photo = cropToAspect(src, aspect, mirror, maxHeight, true);
   // The GIF is small (GIF_WIDTH wide), 1080 px is plenty.
@@ -139,25 +141,51 @@ export async function prepareShot(
       if (gif) applyCurve(gif, curve);
     }
   }
-  let scene: HTMLCanvasElement | null = null;
+  const shot: PreparedShot = { photo, scene: null, gif };
+  if (withScene) await addScene(shot);
+  return shot;
+}
+
+/** Cut the people out of the shot and put them in the magic scene (if anyone is found). */
+export async function addScene(shot: PreparedShot): Promise<void> {
+  if (shot.scene) return;
+  // Model still downloading/timing (slow network)? Do not make guests wait for it.
+  if (!(await segmenterReady(12_000)) || !segmentationEnabled()) return;
   try {
     const bg = await loadSceneImage(MAGIC_SCENE_IMAGE);
     if (bg) {
-      const mask = await segmentPerson(photo);
-      if (personCoverage(mask) >= MIN_PERSON_COVERAGE) scene = composeScene(photo, mask, bg);
+      const mask = await segmentPerson(shot.photo);
+      if (personCoverage(mask) >= MIN_PERSON_COVERAGE) shot.scene = composeScene(shot.photo, mask, bg);
     }
   } catch (err) {
     console.warn('Magic background unavailable for this shot, using the real background', err);
   }
-  return { photo, scene, gif };
+}
+
+/** Total time allowed for all magic backgrounds of one session; the rest keep the real background. */
+const SCENE_BUDGET_MS = 25_000;
+
+/** Add the magic background to every shot, one at a time, reporting progress. */
+export async function addScenes(
+  shots: PreparedShot[],
+  onProgress?: (done: number) => void,
+  shouldStop?: () => boolean,
+): Promise<void> {
+  const started = performance.now();
+  for (let i = 0; i < shots.length; i++) {
+    if (shouldStop?.()) return;
+    if (performance.now() - started < SCENE_BUDGET_MS) await addScene(shots[i]);
+    onProgress?.(i + 1);
+    await nextTick(); // let the loader animate between shots
+  }
 }
 
 /** Prepare shot `index` for `frame`. */
-export function prepareShotFor(frame: FrameConfig, src: Drawable, index: number, mirror: boolean) {
+export function prepareShotFor(frame: FrameConfig, src: Drawable, index: number, mirror: boolean, withScene = true) {
   // Keep exactly the detail the slot needs in the exported JPG — no more (phone memory).
   const slot = frame.slots[index] ?? frame.slots[0];
   const maxHeight = Math.ceil(slot.height * exportSize(frame).scale);
-  return prepareShot(src, slotAspect(frame, index), gifAspect(frame), mirror, maxHeight);
+  return prepareShot(src, slotAspect(frame, index), gifAspect(frame), mirror, maxHeight, withScene);
 }
 
 export function assemblePrepared(frame: FrameConfig, shots: PreparedShot[]): Prepared {

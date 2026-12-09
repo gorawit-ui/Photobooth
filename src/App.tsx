@@ -17,6 +17,7 @@ import {
   assemblePrepared,
   disposePrepared,
   disposePreparedShot,
+  addScenes,
   prepareShotFor,
   prepareShots,
   renderOutputs,
@@ -24,7 +25,7 @@ import {
   type Prepared,
   type PreparedShot,
 } from './lib/look';
-import { preloadSegmenter } from './lib/segment';
+import { preloadSegmenter, setSegmenterPaused } from './lib/segment';
 import { sound } from './lib/sound';
 import { CaptureScreen } from './screens/CaptureScreen';
 import { DownloadScreen } from './screens/DownloadScreen';
@@ -58,6 +59,8 @@ export default function App() {
   const [shots, setShots] = useState<Shot[]>([]);
   const [outputs, setOutputs] = useState<Outputs | null>(null);
   const [genError, setGenError] = useState(false);
+  /** Magic-background progress after the last shot (shown on the loader). */
+  const [prepProgress, setPrepProgress] = useState<{ done: number; total: number } | null>(null);
   const [busy, setBusy] = useState(false);
   // Cropped + segmented shots, and the look chosen on the result screen.
   const [prepared, setPrepared] = useState<Prepared | null>(null);
@@ -106,10 +109,20 @@ export default function App() {
     frames.forEach((f) => void loadFrameAssets(f));
   }, [frames]);
 
-  // Warm up the person-segmentation model while guests pick a frame.
+  // Load + time the person-segmentation model while the booth is idle (home screen, then frame
+  // picking), never during a countdown: the first model runs block the page for a moment.
+  useEffect(() => {
+    const t = window.setTimeout(preloadSegmenter, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
   useEffect(() => {
     if (screen === 'frames') preloadSegmenter();
   }, [screen]);
+
+  // The countdown must never compete with the model for the CPU.
+  useEffect(() => {
+    setSegmenterPaused(busy);
+  }, [busy]);
 
   const resetPrepQueue = useCallback(() => {
     const old = prepQueue.current;
@@ -167,6 +180,15 @@ export default function App() {
         const queued = prepQueue.current;
         prepQueue.current = [];
         const results = queued.length === taken.length ? await Promise.all(queued) : [];
+        // Heavy step, once all 4 shots are taken (never while a countdown is running).
+        if (results.length === taken.length && results.every(Boolean)) {
+          setPrepProgress({ done: 0, total: taken.length });
+          await addScenes(
+            results as PreparedShot[],
+            (done) => id === genId.current && setPrepProgress({ done, total: taken.length }),
+            () => id !== genId.current,
+          );
+        }
         const p =
           results.length === taken.length && results.every(Boolean)
             ? assemblePrepared(frame, results as PreparedShot[])
@@ -181,6 +203,8 @@ export default function App() {
       } catch (err) {
         console.error(err);
         if (id === genId.current) setGenError(true);
+      } finally {
+        if (id === genId.current) setPrepProgress(null);
       }
     },
     [frame],
@@ -228,7 +252,7 @@ export default function App() {
     (shot: Shot, index: number) => {
       if (index === 0) resetPrepQueue(); // new capture run
       prepQueue.current[index] = new Promise<void>((r) => window.setTimeout(r, 60))
-        .then(() => prepareShotFor(frame, shot.canvas, index, MIRROR_OUTPUT))
+        .then(() => prepareShotFor(frame, shot.canvas, index, MIRROR_OUTPUT, false))
         .catch((err) => {
           console.warn('Shot preparation failed, will retry after capture', err);
           return null;
@@ -295,6 +319,7 @@ export default function App() {
           look={look}
           sceneAvailable={!!prepared?.sceneAvailable}
           rendering={rendering}
+          progress={prepProgress}
           onLookChange={setLook}
           onRetake={handleRetake}
           onConfirm={() => setScreen('download')}

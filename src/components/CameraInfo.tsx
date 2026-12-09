@@ -3,6 +3,7 @@ import type { TetherState } from '../hooks/useTether';
 import { createPortal } from 'react-dom';
 import { loadSettings, saveSettings } from '../lib/boothSettings';
 import { describeCamera } from '../lib/cameraControls';
+import { getSegmentationInfo } from '../lib/segment';
 import { cameraNames } from './CameraPicker';
 import { CloseIcon } from './icons';
 
@@ -24,6 +25,13 @@ export function CameraInfo({ stream, devices, tether, onClose }: Props) {
     };
   }, [stream, devices]);
   const names = cameraNames(devices);
+  const seg = getSegmentationInfo();
+  const segText =
+    seg.mode === 'pending'
+      ? 'ยังไม่ได้วัด'
+      : `${seg.msPerRun} ms ต่อรอบ · ${
+          seg.mode === 'full' ? `ตัดละเอียด (${seg.tiles} ชิ้น)` : seg.mode === 'single' ? 'ตัดแบบเร็ว' : 'ปิด (ใช้ฉากจริง)'
+        }`;
 
   // Portal to <body> so the dialog sits above the navbar (screens have their own stacking context).
   return createPortal(
@@ -43,6 +51,7 @@ export function CameraInfo({ stream, devices, tether, onClose }: Props) {
             </div>
           ))}
         </dl>
+        <p className="hint">ความเร็วตัดฉากเวทมนตร์ของเครื่องนี้: {segText}</p>
         <h3>กล้องทั้งหมดที่เบราว์เซอร์เห็น ({devices.length})</h3>
         <ul className="camera-info-devices">
           {devices.map((d, i) => (

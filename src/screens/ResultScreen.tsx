@@ -13,6 +13,8 @@ interface Props {
   sceneAvailable: boolean;
   /** Outputs are being rebuilt after a look change. */
   rendering: boolean;
+  /** Magic-background progress while the photos are being prepared. */
+  progress?: { done: number; total: number } | null;
   onLookChange: (look: Look) => void;
   onRetake: () => void;
   onConfirm: () => void;
@@ -25,6 +27,7 @@ export function ResultScreen({
   look,
   sceneAvailable,
   rendering,
+  progress,
   onLookChange,
   onRetake,
   onConfirm,
@@ -59,7 +62,13 @@ export function ResultScreen({
   if (!outputs) {
     return (
       <main className="screen result-screen result-screen--center">
-        <MagicLoader />
+        <MagicLoader
+          text={
+            progress && progress.done < progress.total
+              ? `กำลังตัดฉากเวทมนตร์ ช็อต ${progress.done + 1}/${progress.total}`
+              : undefined
+          }
+        />
       </main>
     );
   }

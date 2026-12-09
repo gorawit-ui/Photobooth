@@ -34,7 +34,9 @@ const WORK_LONG_SIDE = 640;
  * devices). 4 → 2×2 tiles, each ~1.7× the detail of the single pass;
  * 6 → 3×2/2×3, ~2–2.5× the detail.
  */
-const TILE_BUDGET = 4;
+const MAX_TILE_BUDGET = 4;
+/** Current tile budget; lowered automatically on slow devices (see warmUpSegmenter). */
+let tileBudget = MAX_TILE_BUDGET;
 /** Minimum overlap between neighbouring tiles (share of the tile side). */
 const TILE_OVERLAP = 0.25;
 /** Weight of the whole-photo pass vs. the tiles when blending. */
@@ -66,9 +68,96 @@ function getSegmenter(): Promise<Segmenter> {
   return segmenterPromise;
 }
 
-/** Start downloading/initialising the model in the background. */
+/** How fast this device runs the model, measured once after loading. */
+export interface SegmentationInfo {
+  /** Time of one model run in ms (null until measured). */
+  msPerRun: number | null;
+  /** full = whole photo + tiles · single = whole photo only · off = real background only. */
+  mode: 'pending' | 'full' | 'single' | 'off';
+  tiles: number;
+}
+const info: SegmentationInfo = { msPerRun: null, mode: 'pending', tiles: 0 };
+let measuring = false;
+export const getSegmentationInfo = (): SegmentationInfo => ({ ...info });
+
+/** Magic background is skipped on devices where even one model run is this slow (ms). */
+const OFF_ABOVE_MS = 2500;
+/** Tiles are skipped above this (ms per run): 5 runs per photo would be too slow. */
+const SINGLE_ABOVE_MS = 220;
+/** Only 2 tiles above this. */
+const FEW_TILES_ABOVE_MS = 90;
+
+/** While true (a countdown is running) no loading or timing work is started. */
+let paused = false;
+export function setSegmenterPaused(value: boolean): void {
+  paused = value;
+}
+const whileShooting = async () => {
+  while (paused) await new Promise<void>((r) => setTimeout(r, 400));
+};
+
+/** Resolves true when the model is loaded and timed, false after `ms` (slow network): then use the real background. */
+export function segmenterReady(ms: number): Promise<boolean> {
+  const ready = getSegmenter().then(async () => {
+    while (info.mode === 'pending') await new Promise<void>((r) => setTimeout(r, 200));
+    return true;
+  });
+  return Promise.race([ready.catch(() => false), new Promise<boolean>((r) => setTimeout(() => r(false), ms))]);
+}
+
+/**
+ * Time the model once (after the first, slower warm-up run) and pick how much
+ * work each photo gets, so a slow phone or laptop never freezes for minutes.
+ * Runs on the home/frame screens, never during a countdown.
+ */
+async function measureSpeed(segmenter: Segmenter): Promise<void> {
+  const probe = createCanvas(MODEL_SIZE, MODEL_SIZE);
+  const ctx = get2d(probe);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, MODEL_SIZE, MODEL_SIZE);
+  await whileShooting();
+  runModel(segmenter, probe); // first run initialises buffers: do not count it
+  await yieldToUi();
+  const times: number[] = [];
+  for (let i = 0; i < 2; i++) {
+    await whileShooting();
+    const t0 = performance.now();
+    runModel(segmenter, probe);
+    times.push(performance.now() - t0);
+    await yieldToUi();
+  }
+  const ms = Math.min(...times);
+  info.msPerRun = Math.round(ms);
+  if (ms > OFF_ABOVE_MS) {
+    info.mode = 'off';
+    tileBudget = 0;
+  } else if (ms > SINGLE_ABOVE_MS) {
+    info.mode = 'single';
+    tileBudget = 0;
+  } else {
+    info.mode = 'full';
+    tileBudget = ms > FEW_TILES_ABOVE_MS ? 2 : MAX_TILE_BUDGET;
+  }
+  info.tiles = tileBudget;
+  console.info(`Segmentation: ${info.msPerRun} ms/run → ${info.mode}, ${tileBudget} tiles`);
+}
+
+/** False when this device is too slow for the magic background (use the real background). */
+export const segmentationEnabled = (): boolean => info.mode !== 'off';
+
+/** Start downloading/initialising the model in the background, then measure the device. */
 export function preloadSegmenter(): void {
-  getSegmenter().catch((err) => console.warn('Segmenter preload failed', err));
+  if (paused) {
+    window.setTimeout(preloadSegmenter, 1000); // never start loading during a countdown
+    return;
+  }
+  getSegmenter()
+    .then((s) => {
+      if (info.mode !== 'pending' || measuring) return undefined;
+      measuring = true;
+      return measureSpeed(s).finally(() => (measuring = false));
+    })
+    .catch((err) => console.warn('Segmenter preload failed', err));
 }
 
 /** Let the UI breathe between heavy steps (countdown animations keep running). */
@@ -113,14 +202,14 @@ function spread(len: number, size: number, count: number): number[] {
 }
 
 /**
- * Square tiles covering a w × h grid: the grid (cols × rows ≤ TILE_BUDGET)
+ * Square tiles covering a w × h grid: the grid (cols × rows ≤ tileBudget)
  * with the smallest tiles, i.e. the most model detail per person.
  */
 function planTiles(w: number, h: number): Tile[] {
   const short = Math.min(w, h);
   let best: { cols: number; rows: number; size: number } | null = null;
-  for (let cols = 1; cols <= TILE_BUDGET; cols++) {
-    for (let rows = 1; cols * rows <= TILE_BUDGET; rows++) {
+  for (let cols = 1; cols <= tileBudget; cols++) {
+    for (let rows = 1; cols * rows <= tileBudget; rows++) {
       if (cols * rows < 2) continue;
       const size = Math.ceil(
         Math.max(w / (cols - (cols - 1) * TILE_OVERLAP), h / (rows - (rows - 1) * TILE_OVERLAP)),
