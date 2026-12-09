@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "bridge": "node tether/sony-bridge.mjs",
-    "bridge:mock": "node tether/sony-bridge.mjs --backend mock"
+    "bridge:mock": "node tether/sony-bridge.mjs --backend mock",
+    "postbuild": "node -e \"require('fs').copyFileSync('dist/index.html','dist/photo.html')\""
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.0.1",

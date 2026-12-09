@@ -10,6 +10,7 @@
 
 
 ## เอกสารเพิ่มเติม
+- [`docs/google-cloud.md`](docs/google-cloud.md): ขึ้น Google Cloud (Cloud Run) + Login with Slack ทั้งหมดผ่าน Cloud Shell
 - [`drive/README.md`](drive/README.md): QR code + บันทึกรูปลง Google Drive (Apps Script)
 - [`docs/roadmap.md`](docs/roadmap.md): สิ่งที่ทำเสร็จแล้ว และแผนถัดไป
 - [`docs/design/`](docs/design/README.md): ธีม "The Order of Unity" ระบบดีไซน์ ม็อกจาก Claude Design และ prompt สำหรับ ChatGPT
@@ -146,25 +147,14 @@ iPad (Safari) อนุญาตให้ใช้กล้องเฉพาะ
 - โมเดล AI 16 MB และ WASM ~12 MB โหลดครั้งแรกครั้งเดียว ครั้งต่อไปเบราว์เซอร์ cache ไว้ (เปิดเว็บก่อนเริ่มงานสัก 1 รอบ)
 - ฟอนต์ไทยโหลดจาก Google Fonts ต้องมีอินเทอร์เน็ตตอนเปิดเว็บครั้งแรก
 
-### Google Cloud (Cloud Run): คำสั่งเดียวจาก Cloud Shell
-เตรียมไว้แล้ว: `Dockerfile`, `deploy/nginx.conf`, `deploy/cloudbuild.yaml` และ `deploy/gcp-deploy.sh`
-1. เปิด Google Cloud Console → เลือก project → กดปุ่ม **Cloud Shell** (มุมขวาบน)
-2. วางคำสั่งนี้ (แก้ `<ORG>` และใส่ URL ของ Apps Script ถ้ามี):
-   ```bash
-   git clone -b claude/magical-photo-booth-eefh90 https://github.com/<ORG>/Photobooth.git && cd Photobooth && \
-   DRIVE_UPLOAD_URL="https://script.google.com/macros/s/…/exec" bash deploy/gcp-deploy.sh
-   ```
-   repo เป็น private: ตอน `git clone` ให้ใส่ชื่อ GitHub และ Personal Access Token แทนรหัสผ่าน
-3. สคริปต์ทำให้ครบในครั้งเดียว:
-   - เปิด API (Cloud Run, Cloud Build, Artifact Registry)
-   - build เว็บ แล้ว deploy ที่ `asia-southeast1`
-   - พิมพ์ลิงก์ HTTPS ของเว็บออกมา
-4. อัปเดตเว็บครั้งต่อไป: `cd Photobooth && git pull && bash deploy/gcp-deploy.sh`
-
-**ข้อควรรู้**
-- ถ้าองค์กรตั้ง policy ห้ามเปิด public (Domain restricted sharing) ลิงก์จะขึ้น 403 ต้องให้ admin อนุญาต `allUsers` ให้ service `tdfb-photobooth`
-- เว็บต้องเป็น HTTPS และเสิร์ฟที่ root ของโดเมน Cloud Run ให้ทั้งสองอย่างอยู่แล้ว ผูกโดเมนบริษัทเพิ่มได้ภายหลัง
-- **ยังไม่ได้ทดสอบ build image จริง** (เครื่องพัฒนาไม่มี Docker daemon) รอบแรกให้ดู log ใน Cloud Shell
+### Google Cloud (Cloud Run) + Login with Slack
+ขั้นตอนทั้งหมดอยู่ใน [`docs/google-cloud.md`](docs/google-cloud.md) โดยย่อ (รันใน Cloud Shell):
+```bash
+gcloud config set project <PROJECT_ID>
+git clone -b claude/magical-photo-booth-eefh90 https://github.com/gorawit-ui/Photobooth.git && cd Photobooth
+bash deploy/gcp-deploy.sh          # deploy เว็บ (เปิด API ให้เอง)
+bash deploy/gcp-slack-login.sh     # เปิด Login with Slack (ต้องสร้าง Slack app ก่อน)
+```
 
 ## 4. ตั้งค่า Guided Access บน iPad (ล็อกให้อยู่ในแอปเดียว)
 

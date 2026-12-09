@@ -86,8 +86,13 @@ export async function saveSession(
 /** Drive ids are [A-Za-z0-9_-]; anything else is rejected when reading the link back. */
 const ID = /^[A-Za-z0-9_-]{10,200}$/;
 
+/**
+ * Guest link. /photo.html is a copy of index.html (see "postbuild") on its own
+ * path, so a login gateway in front of the booth (Slack login on Cloud Run)
+ * can leave it public while the booth itself needs a staff login.
+ */
 export function shareLink(jpgId: string, gifId?: string): string {
-  const u = new URL(window.location.origin + window.location.pathname);
+  const u = new URL('/photo.html', window.location.origin);
   u.searchParams.set('p', gifId ? `${jpgId}.${gifId}` : jpgId);
   return u.toString();
 }

@@ -1,0 +1,30 @@
+# TDFB Photo Booth behind "Sign in with Slack" (oauth2-proxy, OpenID Connect).
+# oauth2-proxy serves the built site itself (file upstream) and only lets in
+# people who signed in with Slack using an allowed email domain. The guest
+# photo page (/photo.html) and the files it needs stay public so QR codes work
+# on any phone. All settings come from env vars / Secret Manager set by
+# deploy/gcp-slack-login.sh.
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+ARG VITE_DRIVE_UPLOAD_URL
+RUN if [ -z "$VITE_DRIVE_UPLOAD_URL" ]; then unset VITE_DRIVE_UPLOAD_URL; fi; npm run build
+
+FROM quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
+COPY --from=build /app/dist /srv/www
+ENV OAUTH2_PROXY_HTTP_ADDRESS=0.0.0.0:8080 \
+    OAUTH2_PROXY_UPSTREAMS=file:///srv/www#/ \
+    OAUTH2_PROXY_PROVIDER=oidc \
+    OAUTH2_PROXY_PROVIDER_DISPLAY_NAME=Slack \
+    OAUTH2_PROXY_OIDC_ISSUER_URL=https://slack.com \
+    OAUTH2_PROXY_SCOPE="openid email profile" \
+    OAUTH2_PROXY_SKIP_PROVIDER_BUTTON=true \
+    OAUTH2_PROXY_REVERSE_PROXY=true \
+    OAUTH2_PROXY_COOKIE_SECURE=true \
+    OAUTH2_PROXY_COOKIE_EXPIRE=168h \
+    OAUTH2_PROXY_COOKIE_NAME=_tdfb_booth \
+    OAUTH2_PROXY_SKIP_AUTH_ROUTES="GET=^/photo\.html$,GET=^/assets/,GET=^/icons/,GET=^/manifest\.webmanifest$" \
+    OAUTH2_PROXY_SILENCE_PING_LOGGING=true
+EXPOSE 8080

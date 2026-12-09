@@ -1,0 +1,157 @@
+# TDFB Photo Booth บน Google Cloud (ทำทั้งหมดผ่าน Cloud Shell)
+
+คู่มือนี้พาตั้งแต่ project ว่าง ๆ ไปจนถึงเว็บที่ใช้งานจริง พร้อม **Login with Slack** ทุกคำสั่งรันใน **Cloud Shell** มีขั้นเดียวที่ต้องทำในหน้าเว็บของ Slack คือสร้าง Slack app (ขั้นที่ 4)
+
+## ภาพรวม
+```
+                 ┌──────────── Cloud Run (asia-southeast1) ────────────┐
+ทีมงาน / ตู้ ──▶ │  Login with Slack (oauth2-proxy)  ──▶  เว็บ Photobooth │
+                 │  /photo.html (หน้ารับรูปจาก QR) เปิดได้โดยไม่ต้อง login │
+                 └──────────────────────────────────────────────────────┘
+เว็บ ──(ส่งรูปหลังถ่าย)──▶ Apps Script ──▶ Google Drive โฟลเดอร์งาน ──▶ QR ให้น้อง ๆ สแกน
+```
+| ส่วน | อยู่ที่ไหน | ทำโดย |
+|---|---|---|
+| เว็บ + Login with Slack | Cloud Run | `deploy/gcp-deploy.sh`, `deploy/gcp-slack-login.sh` |
+| Image ของเว็บ | Artifact Registry | สคริปต์สร้างให้ |
+| Client Secret ของ Slack | Secret Manager | สคริปต์เก็บให้ |
+| รูปที่ถ่าย | Google Drive (Apps Script) | ทำไว้แล้ว (`drive/README.md`) |
+
+**API ที่สคริปต์เปิดให้อัตโนมัติ:** Cloud Run, Cloud Build, Artifact Registry, Secret Manager ไม่ต้องเปิดเองในหน้า Console
+
+---
+
+## ขั้นที่ 1: เปิด Cloud Shell และเลือก project
+1. เข้า https://console.cloud.google.com → เลือก project ที่ทีมเปิดให้ (มุมซ้ายบน)
+2. กดไอคอน **Cloud Shell** `>_` มุมขวาบน รอหน้าต่าง terminal ด้านล่างเปิด
+3. ตั้ง project (ดู Project ID ได้จากหน้า Dashboard):
+   ```bash
+   gcloud config set project <PROJECT_ID>
+   ```
+4. เช็กว่าสิทธิ์พอ: ต้องขึ้น `roles/owner` หรือ `roles/editor`
+   ```bash
+   gcloud projects get-iam-policy $(gcloud config get-value project) \
+     --flatten="bindings[].members" --filter="bindings.members:$(gcloud config get-value account)" \
+     --format="value(bindings.role)"
+   ```
+
+## ขั้นที่ 2: เอาโค้ดลง Cloud Shell
+repo เป็น private: ตอนถามรหัสผ่าน ให้ใช้ **GitHub Personal Access Token** แทนรหัสผ่าน
+- สร้าง token ที่ GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
+- ให้สิทธิ์ repo นี้แบบ Contents: Read-only
+
+```bash
+git clone -b claude/magical-photo-booth-eefh90 https://github.com/gorawit-ui/Photobooth.git
+cd Photobooth
+```
+ถ้าย้าย repo เข้า organization แล้ว ให้เปลี่ยน `gorawit-ui` เป็นชื่อ organization
+
+**ให้ git จำ token ไว้ใช้รอบหน้า (ไม่บังคับ):** `git config --global credential.helper store`
+
+## ขั้นที่ 3: Deploy เว็บครั้งแรก (คำสั่งเดียว)
+```bash
+bash deploy/gcp-deploy.sh
+```
+สคริปต์ทำให้ครบในครั้งเดียว:
+1. เปิด API ทั้ง 4 ตัว
+2. ให้สิทธิ์ build แก่บัญชีระบบของ project
+3. สร้างที่เก็บ image (`photobooth`)
+4. build เว็บด้วย Cloud Build
+5. deploy ไป Cloud Run ชื่อ `tdfb-photobooth` ที่สิงคโปร์
+
+ครั้งแรกใช้เวลาประมาณ 5–8 นาที จบแล้วจะพิมพ์ลิงก์ เช่น
+```
+✅ เว็บพร้อมแล้ว: https://tdfb-photobooth-xxxxxxxx-as.a.run.app
+```
+เปิดลิงก์บนคอมและมือถือ ต้องเห็นหน้าแรกของ Photobooth รอบนี้**ยังไม่มี login**
+
+## ขั้นที่ 4: สร้าง Slack app (ทำในเว็บ Slack ประมาณ 5 นาที)
+ต้องเป็น admin ของ Slack workspace หรือขอให้ admin อนุมัติ app
+1. เข้า https://api.slack.com/apps → **Create New App** → **From scratch**
+   - App Name: `TDFB Photo Booth`
+   - Workspace: เลือก workspace ของบริษัท → **Create App**
+2. เมนูซ้าย **OAuth & Permissions**
+   - หัวข้อ **Redirect URLs** → **Add New Redirect URL** → ใส่ลิงก์จากขั้นที่ 3 ต่อท้ายด้วย `/oauth2/callback`
+     ```
+     https://tdfb-photobooth-xxxxxxxx-as.a.run.app/oauth2/callback
+     ```
+     → **Add** → **Save URLs**
+   - หัวข้อ **Scopes → User Token Scopes** → **Add an OAuth Scope** เพิ่ม 3 ตัว: `openid`, `email`, `profile`
+3. เมนูซ้าย **Basic Information** → หัวข้อ **App Credentials** จดค่าไว้:
+   - **Client ID**
+   - **Client Secret** (กด Show)
+
+   **ห้ามส่ง Client Secret ในแชต, Slack หรือ commit ลง GitHub**
+4. ถ้า workspace ตั้งให้ต้องอนุมัติ app ให้กด **Request to Install** หรือแจ้ง admin
+
+## ขั้นที่ 5: เปิด Login with Slack (คำสั่งเดียว)
+```bash
+bash deploy/gcp-slack-login.sh
+```
+สคริปต์จะ:
+1. แสดง Redirect URL ให้ตรวจว่าตรงกับขั้นที่ 4
+2. ถาม 3 อย่าง:
+   - **Slack Client ID**
+   - **Slack Client Secret** (พิมพ์แล้วไม่แสดงบนจอ)
+   - **อีเมลโดเมนที่อนุญาต** (ค่าเริ่มต้น `tdfb.co`)
+3. เก็บค่าลับไว้ใน **Secret Manager** และให้สิทธิ์ Cloud Run อ่านได้
+4. build และ deploy ใหม่แบบมี Login with Slack
+
+**ผลที่ได้**
+| ใคร | เปิดอะไร | เห็นอะไร |
+|---|---|---|
+| ทีมงาน / เครื่องตู้ | ลิงก์เว็บ | หน้า Slack ให้กด Allow ครั้งเดียว แล้วเข้าตู้ได้ จำไว้ 7 วัน |
+| คนนอก / อีเมลไม่ใช่ `@tdfb.co` | ลิงก์เว็บ | ถูกปฏิเสธ (403) |
+| น้อง ๆ ที่สแกน QR | `…/photo.html?p=…` | หน้ารับรูปทันที **ไม่ต้อง login** |
+
+**ปิด Login with Slack** (กลับเป็นเว็บเปิดสาธารณะ):
+```bash
+bash deploy/gcp-slack-login.sh --off
+```
+
+## ขั้นที่ 6: Drive + QR
+URL ของ Apps Script อยู่ในไฟล์ `.env.production` ของโปรเจกต์ build ทุกครั้งจะใส่ให้อัตโนมัติ (ดู `drive/README.md` หัวข้อ "ใส่ URL ในเว็บ")
+- **ทดสอบ:** ถ่าย 1 รอบบนเว็บ Cloud Run → กดยืนยัน → สแกน QR ด้วยมือถือที่ไม่ได้ login อะไร → ต้องเห็นรูปและโหลดได้
+- รูปจะเข้าโฟลเดอร์ Drive ของงาน แยกโฟลเดอร์ย่อยตามวันที่
+
+## อัปเดตเว็บครั้งต่อไป
+```bash
+cd ~/Photobooth && git pull && bash deploy/gcp-deploy.sh
+```
+ถ้าเปิด Login with Slack ไว้ สคริปต์จะคงไว้ให้เอง ทุกรอบที่รันจะได้ revision ใหม่ ถ้าต้องย้อนกลับ ไปที่ Console → Cloud Run → `tdfb-photobooth` → Revisions → เลือก revision เก่า → Manage traffic
+
+## ใช้โดเมนบริษัท (ไม่บังคับ)
+```bash
+gcloud beta run domain-mappings create --service tdfb-photobooth --domain booth.tdfb.co --region asia-southeast1
+```
+1. ทำตาม DNS record ที่คำสั่งแสดง
+2. รอใบรับรอง HTTPS ประมาณ 15–60 นาที
+3. **ต้องเพิ่ม Redirect URL ใหม่** `https://booth.tdfb.co/oauth2/callback` ใน Slack app แล้วรัน `bash deploy/gcp-deploy.sh` อีกครั้ง
+   - Cloud Run บางภูมิภาคไม่รองรับ domain mapping ถ้าคำสั่งไม่ผ่าน ให้ใช้ Load Balancer หรือ Firebase Hosting แทน
+
+## แก้ปัญหา
+| อาการ | สาเหตุ / วิธีแก้ |
+|---|---|
+| เปิดเว็บแล้ว **403 Forbidden** (ก่อนเห็นหน้า Slack) | องค์กรห้ามเปิด public (Domain restricted sharing) ให้ admin องค์กรยกเว้นให้ project นี้ใช้ `allUsers` กับ Cloud Run ได้ แล้วรัน deploy ใหม่ |
+| build ล้มเหลวเรื่อง **permission** | ให้ Owner ของ project รัน `bash deploy/gcp-deploy.sh` 1 ครั้ง (สคริปต์จะให้สิทธิ์ build อัตโนมัติ) |
+| Slack ขึ้น **redirect_uri did not match** | Redirect URL ใน Slack app ไม่ตรงกับลิงก์เว็บ (ต้องมี `/oauth2/callback` และตรงทุกตัวอักษร) |
+| Login แล้วขึ้น **403 Forbidden** จาก oauth2-proxy | อีเมล Slack ไม่ใช่โดเมนที่อนุญาต รัน `bash deploy/gcp-slack-login.sh` ใหม่แล้วแก้โดเมน (ใส่ `*` = ทุกคนใน workspace) |
+| Slack ขึ้นว่า app ต้องได้รับอนุมัติ | ให้ admin ของ Slack อนุมัติ app ใน workspace |
+| ขึ้น **500** หลังเปิด Slack login | ดู log: `gcloud run services logs read tdfb-photobooth --region asia-southeast1 --limit 50` |
+| QR สแกนแล้วเปิดรูปไม่ได้ | บัญชี Google ที่สร้าง Apps Script ห้ามแชร์ออกนอกองค์กร ดู `drive/README.md` หัวข้อสิทธิ์ |
+
+## ค่าใช้จ่ายโดยประมาณ
+Cloud Run ตั้งให้ปิดเครื่องเองเมื่อไม่มีคนใช้ (min instances = 0) สำหรับงานนี้น่าจะอยู่ใน free tier หรือหลักสิบบาทต่อเดือน Artifact Registry และ Secret Manager ใช้น้อยมาก
+
+## สถานะการทดสอบ
+- **ทดสอบแล้ว:**
+  - เว็บ build ผ่าน และได้ไฟล์ `photo.html`
+  - ลิงก์ QR ชี้ไปที่ `/photo.html`
+  - `/photo.html` ใช้เปิดหน้าตู้แทนไม่ได้
+  - สคริปต์ผ่านการตรวจ syntax
+- **ยังไม่ได้ทดสอบกับ Google Cloud จริง:**
+  - Docker image (เครื่องพัฒนาไม่มี Docker daemon)
+  - oauth2-proxy กับ Slack จริง
+  - การรันสคริปต์ใน Cloud Shell
+
+  รอบแรกให้ดู log ใน Cloud Shell ถ้ามีข้อความ error ส่งมาได้เลย
