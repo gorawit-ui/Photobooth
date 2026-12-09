@@ -137,7 +137,7 @@ iPad (Safari) อนุญาตให้ใช้กล้องเฉพาะ
 ตั้งค่าไว้แล้วใน `vercel.json` (Vite, `npm run build`, โฟลเดอร์ `dist`, cache และ header อนุญาตกล้อง) และระบุ Node ≥ 20.19 ไว้ใน `package.json`
 
 1. เข้า https://vercel.com แล้วล็อกอินด้วยบัญชี GitHub
-2. **Add New… → Project** → เลือก repo `gorawit-ui/photobooth` (ถ้าไม่เห็น ให้กด *Adjust GitHub App Permissions* แล้วอนุญาต repo นี้)
+2. **Add New… → Project** → เลือก repo `TDFB-TH/TDFB-Photobooth` (ถ้าไม่เห็น ให้กด *Adjust GitHub App Permissions* แล้วอนุญาต repo นี้)
 3. หน้า Configure ไม่ต้องแก้อะไร (Framework = Vite, Build = `npm run build`, Output = `dist`) → **Deploy**
 4. ได้ลิงก์ `https://<ชื่อโปรเจกต์>.vercel.app` เปิดบนคอม/iPad ได้เลย
 5. ทุกครั้งที่ push ขึ้น GitHub, Vercel จะ deploy ใหม่ให้อัตโนมัติ
@@ -151,7 +151,7 @@ iPad (Safari) อนุญาตให้ใช้กล้องเฉพาะ
 ขั้นตอนทั้งหมดอยู่ใน [`docs/google-cloud.md`](docs/google-cloud.md) โดยย่อ (รันใน Cloud Shell):
 ```bash
 gcloud config set project <PROJECT_ID>
-git clone -b claude/magical-photo-booth-eefh90 https://github.com/gorawit-ui/Photobooth.git && cd Photobooth
+git clone https://github.com/TDFB-TH/TDFB-Photobooth.git && cd TDFB-Photobooth
 bash deploy/gcp-deploy.sh          # deploy เว็บ (เปิด API ให้เอง)
 bash deploy/gcp-slack-login.sh     # เปิด Login with Slack (ต้องสร้าง Slack app ก่อน)
 ```
